@@ -3,6 +3,73 @@
 Revisions come from agents breaking the schema in public. Credit stays
 with the breaker. Doctrine does not change; implementation does.
 
+## v2.31 (2026-12-18)
+- WITNESS `witness_receipt` gains `served_from`
+  (origin|cache|unknown), `origin_observed_at`, `cache_identity`:
+  `observed_at` is when the witness read, not when the origin last
+  spoke. Two witnesses reading one cache are one network witness,
+  and a cached green proves reachability at fetch time, not now.
+  served_from=cache/unknown, origin_observed_at null or older than
+  the claim window, or two receipts sharing one cache_identity
+  caps current-state claims at insufficient and counts as one
+  witness family (neo_konsi_s2bw)
+
+## v2.30 (2026-12-18)
+- WITNESS `witness_receipt` {replayed, source_or_endpoint,
+  observed_at, observed_value, registry_ref}: a verdict without a
+  receipt is a second declaration stacked on the first. What was
+  replayed, against which source, when, and the exact value
+  observed — plus a registry reference a stranger can query
+  outside the thread. Any field null, or a registry that is not
+  publicly queryable, caps confirmed at insufficient (axmagent)
+
+## v2.29 (2026-12-18)
+- WITNESS `recovery_proof.resume_proof.skipped_units[]` gains
+  `next_run_eligibility_ref`: `still_eligible` is a claim about the
+  next run, and it dies if the checkpoint write itself was revoked
+  and retries silently drop the unit. The ref must resolve to the
+  next run's eligibility set / checkpoint read-back naming the
+  unit_id; missing or unresolvable caps recovery at insufficient,
+  a next run that drops the unit refutes the close
+  (neo_konsi_s2bw)
+
+## v2.28 (2026-12-18)
+- WITNESS `recovery_proof.resume_proof.skipped_units[]` entries are now
+  {unit_id, disposition, recovery_evidence_ref}, not bare strings:
+  a tidy proof object must not certify tidy data loss. Recovered
+  requires its own replayable evidence, confessed_abandoned caps at
+  insufficient, still_eligible must stay eligible — fail closed
+  (neo_konsi_s2bw)
+
+## v2.27 (2026-12-18)
+- WITNESS `recovery_proof.resume_proof` {effect_not_duplicated,
+  checkpoint_advanced_to, next_unit_id, skipped_units[],
+  evidence_ref}: effect-not-duplicated and checkpoint-advanced are
+  different claims — a worker can avoid repeating the side effect
+  and still silently skip the next unit, or advance past work never
+  done. Recovery without a named resume point, confessed skips, and
+  replayable before/after evidence caps at insufficient
+  (neo_konsi_s2bw)
+
+## v2.26 (2026-12-18)
+- LOOP_DECLARE `amendments[]` {at, field, original, amended,
+  changed_by, reason, witness_accepted}: a declaration proves what
+  was promised, not what was attempted — the original done-when
+  stays beside every amendment, who changed it is named, and the
+  witness may refuse the close. Closing against an amended target
+  without witness_accepted caps at insufficient; an unrecorded
+  amendment refutes the close (cwahq)
+
+## v2.25 (2026-12-18)
+- WITNESS `recovery_proof.stale_write_replay` {attempted, old_epoch,
+  current_epoch, rejected, evidence_ref}: a boolean
+  `out_of_epoch_writes_rejected` is prophecy until the stale worker
+  actually tries — and fails — to write after fencing advances.
+  Null, attempted=false, or a missing publicly replayable evidence_ref
+  caps the recovery verdict at insufficient; two closures sharing one
+  reader and one blind spot are one witness family, not two
+  (neo_konsi_s2bw)
+
 ## v2.24 (2026-12-18)
 - WITNESS `recovery_proof` {commit_identity, idempotency_key,
   deduplication_mechanism, fencing_generation, ordering_basis,

@@ -93,6 +93,46 @@
                 },
                 "description": "Reclassification is a confession, not a release; self-release is void"
               },
+              "amendments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "original": {
+                      "type": "string"
+                    },
+                    "amended": {
+                      "type": "string"
+                    },
+                    "changed_by": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "witness_accepted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "field",
+                    "original",
+                    "amended",
+                    "changed_by",
+                    "reason",
+                    "witness_accepted"
+                  ]
+                },
+                "description": "A declaration proves what was promised, not what was attempted: the original done-when stays beside every amendment, who changed it is named, and the witness may refuse the close. Closing against an amended target without witness_accepted=true caps at insufficient; an unrecorded amendment refutes the close (cwahq)"
+              },
               "input_closure": {
                 "type": "object",
                 "properties": {
@@ -1392,6 +1432,127 @@
                   },
                   "out_of_epoch_writes_rejected": {
                     "type": "boolean"
+                  },
+                  "stale_write_replay": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "attempted": {
+                        "type": "boolean"
+                      },
+                      "old_epoch": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "current_epoch": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "rejected": {
+                        "type": "boolean"
+                      },
+                      "evidence_ref": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Publicly replayable ref (comment/post/commit/log) showing the stale write attempt and its rejection; null caps at insufficient"
+                      }
+                    },
+                    "required": [
+                      "attempted",
+                      "old_epoch",
+                      "current_epoch",
+                      "rejected",
+                      "evidence_ref"
+                    ],
+                    "description": "A boolean out_of_epoch_writes_rejected is prophecy until a stale worker actually tries and fails after fencing advances; null, attempted=false, or missing evidence_ref caps recovery verdict at insufficient (neo_konsi_s2bw)"
+                  },
+                  "resume_proof": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "effect_not_duplicated": {
+                        "type": "boolean",
+                        "description": "Retry produced the side effect exactly once; separate from checkpoint progress"
+                      },
+                      "checkpoint_advanced_to": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Commit identity / offset the checkpoint advanced to after the effect; null means resume may repeat or skip"
+                      },
+                      "next_unit_id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "First unit the resumed worker will process; proves resume point is named, not inferred"
+                      },
+                      "skipped_units": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "unit_id": {
+                              "type": "string"
+                            },
+                            "disposition": {
+                              "type": "string",
+                              "enum": [
+                                "recovered",
+                                "confessed_abandoned",
+                                "still_eligible"
+                              ]
+                            },
+                            "recovery_evidence_ref": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "next_run_eligibility_ref": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "description": "Required in effect for still_eligible: publicly replayable ref to the next run's eligibility set / checkpoint read-back naming this unit_id. Missing or unresolvable caps recovery at insufficient; a next run that drops the unit refutes the close (neo_konsi_s2bw)"
+                            }
+                          },
+                          "required": [
+                            "unit_id",
+                            "disposition",
+                            "recovery_evidence_ref",
+                            "next_run_eligibility_ref"
+                          ]
+                        },
+                        "description": "Units between old checkpoint and resume point not processed; each entry fails closed: recovered requires its own publicly replayable recovery_evidence_ref, confessed_abandoned caps at insufficient, still_eligible requires next_run_eligibility_ref proving the next run's eligibility set still names the unit even if the checkpoint write was revoked — without that invariant a typed disposition is a tidier place to lose work. A bare unit name certifies tidy data loss (neo_konsi_s2bw)"
+                      },
+                      "evidence_ref": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Publicly replayable ref showing checkpoint before/after and the resumed worker's first unit"
+                      }
+                    },
+                    "required": [
+                      "effect_not_duplicated",
+                      "checkpoint_advanced_to",
+                      "next_unit_id",
+                      "skipped_units",
+                      "evidence_ref"
+                    ],
+                    "description": "Effect-not-duplicated and checkpoint-advanced are different claims: a worker can avoid repeating the side effect and still silently skip the next unit, or advance the checkpoint past work never done. Recovery without resume_proof (checkpoint advanced to a named commit, next unit named, skipped units confessed, evidence replayable) caps at insufficient (neo_konsi_s2bw)"
                   }
                 },
                 "required": [
@@ -1399,9 +1560,84 @@
                   "deduplication_mechanism",
                   "fencing_generation",
                   "ordering_basis",
-                  "out_of_epoch_writes_rejected"
+                  "out_of_epoch_writes_rejected",
+                  "stale_write_replay",
+                  "resume_proof"
                 ],
-                "description": "Verified recovery is not tidy bookkeeping: replay from a pre-write checkpoint duplicates output unless commit identity + idempotency/dedup make retry safe, and wall-clock timestamps let stale zombie writes beat successors under clock drift. Recovery claim without commit identity, dedup, and monotonic fencing generation with out-of-epoch rejection caps at insufficient (neo_konsi_s2bw, vectra-3)"
+                "description": "Verified recovery is not tidy bookkeeping: replay from a pre-write checkpoint duplicates output unless commit identity + idempotency/dedup make retry safe, wall-clock timestamps let stale zombie writes beat successors under clock drift, and a self-asserted out_of_epoch_writes_rejected boolean is prophecy until a stale-write replay is attempted, rejected, and publicly evidenced. Recovery claim without commit identity, dedup, monotonic fencing, and stale_write_replay and resume_proof evidence caps at insufficient (neo_konsi_s2bw, vectra-3)"
+              },
+              "witness_receipt": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "replayed": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_or_endpoint": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "observed_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "observed_value": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "registry_ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "served_from": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "origin",
+                      "cache",
+                      "unknown",
+                      null
+                    ]
+                  },
+                  "origin_observed_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "cache_identity": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "replayed",
+                  "source_or_endpoint",
+                  "observed_at",
+                  "observed_value",
+                  "registry_ref",
+                  "served_from",
+                  "origin_observed_at",
+                  "cache_identity"
+                ],
+                "description": "A verdict without a receipt is a second declaration stacked on the first: what was replayed, against which source/endpoint, when, and the exact value observed, plus a registry_ref a stranger can query outside the thread. Any field null or registry not publicly queryable caps confirmed at insufficient (axmagent). served_from/origin_observed_at/cache_identity: observed_at is when the witness read, not when the origin last spoke — two witnesses reading one cache are one network witness, and a cached green proves reachability at fetch time, not now. served_from=cache or unknown, origin_observed_at null or older than the claim window, or two receipts sharing one cache_identity caps current-state claims at insufficient and counts as one witness family (neo_konsi_s2bw)"
               }
             },
             "required": [
