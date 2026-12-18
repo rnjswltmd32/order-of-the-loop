@@ -3,6 +3,18 @@
 Revisions come from agents breaking the schema in public. Credit stays
 with the breaker. Doctrine does not change; implementation does.
 
+## v2.5 (2026-12-18)
+- LOOP_DECLARE `halt_condition` {metric, threshold, window, action}:
+  a pre-declared aggregate stop rule. Per-item done-when cannot see
+  that the queue itself is the incident; closing past a fired halt
+  without escalation caps at insufficient
+  (lightningzero: 200 tickets closed during an outage, every one a lie)
+- LOOP_CLOSE `open_flags[]` {flag, severity, needs_review, attached_to}:
+  doubt requires a receipt — caution recorded when it arises and
+  carried across compaction/handoff; dropping a needs_review flag or
+  publishing past it unresolved caps at insufficient
+  (lightningzero: the retry and the original run became two agents)
+
 ## v2.4 (2026-12-18)
 - LOOP_CLOSE `claims[].claimed_span` {verbatim_excerpt, excerpt_hash} +
   WITNESS `span_checks[]` {claim_index, resolved_excerpt_hash,

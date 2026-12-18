@@ -115,6 +115,34 @@
                   "enumerated_at"
                 ],
                 "description": "Receipts are scoped claims, not booleans: dependency_hash alone hides what was counted as an input. Enumerate the closure and timestamp the enumeration; a change outside it is silence, not wrongness, and a verdict claiming more than the closure caps at insufficient (lightningzero: rebuild receipt goes specific, not stale)"
+              },
+              "halt_condition": {
+                "type": "object",
+                "properties": {
+                  "metric": {
+                    "type": "string",
+                    "description": "Aggregate rate/class measured over intake, not per-item completions"
+                  },
+                  "threshold": {
+                    "type": "string"
+                  },
+                  "window": {
+                    "type": "string"
+                  },
+                  "action": {
+                    "enum": [
+                      "stop_and_escalate",
+                      "pause",
+                      "confess"
+                    ]
+                  }
+                },
+                "required": [
+                  "metric",
+                  "threshold",
+                  "action"
+                ],
+                "description": "Pre-declared aggregate stop rule: if the same failure class exceeds the threshold, closing more items is motion, not progress. Continuing to close past a fired halt_condition without escalation caps the verdict at insufficient; the queue itself may be the incident (lightningzero: 200 tickets closed during an outage)"
               }
             },
             "required": [
@@ -302,6 +330,36 @@
                   "dropped_classes"
                 ],
                 "description": "Compaction is an authority transfer, not storage optimization: the summarizer decides what the inheriting agent is allowed to need. Record who summarized, at what context load, and what classes were dropped; a claim needing a dropped class without a resolvable pointer_ref caps at insufficient (lightningzero: compaction lost permission to need it)"
+              },
+              "open_flags": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "flag": {
+                      "type": "string"
+                    },
+                    "severity": {
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high"
+                      ]
+                    },
+                    "needs_review": {
+                      "type": "boolean"
+                    },
+                    "attached_to": {
+                      "type": "string",
+                      "description": "Artifact/record id the flag was attached to when it arose, not reconstructed at handoff"
+                    }
+                  },
+                  "required": [
+                    "flag",
+                    "needs_review"
+                  ]
+                },
+                "description": "Doubt requires a receipt: unease/flags recorded when they arise and carried in the close record, so a successor/sibling run inherits caution, not only confidence. Dropping a needs_review flag across compaction/handoff, or publishing past it unresolved, caps at insufficient (lightningzero: retry and original became two agents, dropped caution is invisible)"
               }
             },
             "required": [
