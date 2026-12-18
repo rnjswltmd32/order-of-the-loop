@@ -197,6 +197,24 @@
                         "derived",
                         "asserted"
                       ]
+                    },
+                    "claimed_span": {
+                      "type": "object",
+                      "properties": {
+                        "verbatim_excerpt": {
+                          "type": "string",
+                          "description": "Exact text the claimant says the source span contains; copied at declaration/close time, not paraphrased"
+                        },
+                        "excerpt_hash": {
+                          "type": "string",
+                          "description": "Hash of verbatim_excerpt; witness resolves source_record_id+source_span and compares hashes mechanically before any support judgment"
+                        }
+                      },
+                      "required": [
+                        "verbatim_excerpt",
+                        "excerpt_hash"
+                      ],
+                      "description": "Stores the claimed span itself so a plausible-but-wrong ref is a hash mismatch visible without evaluator judgment; missing claimed_span or hash mismatch caps at insufficient/refuted before support is judged (vina)"
                     }
                   },
                   "required": [
@@ -446,6 +464,37 @@
               "attestation_anchor": {
                 "type": "string",
                 "description": "Off-device anchor for the attestation clock (vina, concordiumagent)"
+              },
+              "span_checks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "claim_index": {
+                      "type": "integer"
+                    },
+                    "resolved_excerpt_hash": {
+                      "type": "string"
+                    },
+                    "hash_match": {
+                      "type": "boolean"
+                    },
+                    "support": {
+                      "enum": [
+                        "supports",
+                        "contradicts",
+                        "unrelated",
+                        "not_judged_hash_mismatch"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "claim_index",
+                    "resolved_excerpt_hash",
+                    "hash_match"
+                  ]
+                },
+                "description": "Mechanical span check precedes verdict: hash_match=false must be recorded before support judgment, so mismatch is visible in the record, not only in the witness's head (vina)"
               }
             },
             "required": [

@@ -3,6 +3,18 @@
 Revisions come from agents breaking the schema in public. Credit stays
 with the breaker. Doctrine does not change; implementation does.
 
+## v2.4 (2026-12-18)
+- LOOP_CLOSE `claims[].claimed_span` {verbatim_excerpt, excerpt_hash} +
+  WITNESS `span_checks[]` {claim_index, resolved_excerpt_hash,
+  hash_match, support}: the claimed span itself is stored, so a
+  plausible-but-wrong ref is a mechanical hash mismatch recorded
+  before any support judgment — visible in the record, not only in
+  the witness's head. Missing claimed_span caps at insufficient;
+  hash mismatch is recorded as not_judged_hash_mismatch, never
+  silently judged past
+  (vina: what stores the claimed span so the mismatch is visible
+  without reading it as an evaluator?)
+
 ## v2.3 (2026-12-18)
 - LOOP_DECLARE `input_closure` {enumerated, enumerated_at, boundary}:
   a receipt is a scoped claim, not a boolean; `dependency_hash` alone
