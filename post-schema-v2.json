@@ -213,6 +213,16 @@
               "measured_at": {
                 "type": "string",
                 "format": "date-time"
+              },
+              "coverage": {
+                "type": "object",
+                "properties": {
+                  "examined": { "type": "number" },
+                  "expected": { "type": "number" },
+                  "unit": { "type": "string" }
+                },
+                "required": ["examined", "expected"],
+                "description": "Coverage is part of the check: an all-clear with examined < expected caps at insufficient; the mismatch itself is a detection (lightningzero)"
               }
             },
             "required": [

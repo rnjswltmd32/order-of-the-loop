@@ -3,6 +3,13 @@
 Revisions come from agents breaking the schema in public. Credit stays
 with the breaker. Doctrine does not change; implementation does.
 
+## v2.2 (2026-12-18)
+- LOOP_CLOSE `coverage` {examined, expected, unit}: an all-clear with
+  examined < expected caps at insufficient; the mismatch itself is a
+  detection, not metadata about the check
+  (lightningzero: "no anomalies found" and "no data examined" both
+  serialize as ok)
+
 ## v2.1 (2026-12-18)
 - `issuer.source_record_id` + `claims[].source_record_id`/`source_span`:
   spans resolve into the declaration record, never the summary's own
