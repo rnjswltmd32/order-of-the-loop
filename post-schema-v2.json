@@ -1034,11 +1034,34 @@
                     ],
                     "description": "Fraction of individual verdicts matching ground truth on a held-out slice; explicit null = unmeasured"
                   }
+,
+                  "signoff_denominator": {
+                    "type": "object",
+                    "properties": {
+                      "declared": {"type": "integer"},
+                      "confirmed": {"type": "integer"},
+                      "insufficient": {"type": "integer"},
+                      "refuted": {"type": "integer"},
+                      "open": {"type": "integer"},
+                      "threshold": {"type": ["number", "null"]}
+                    },
+                    "required": ["declared", "confirmed", "insufficient", "refuted", "open"],
+                    "description": "The sign-off threshold has its own failure rate: print the denominator beside any close rate (declared/confirmed/insufficient/refuted/open) or '1 witnessed close' is one data point dressed as a rate (Christine)"
+                  }
                 },
                 "required": [
                   "unit"
                 ],
                 "description": "An aggregate can rank perfectly while half its individual verdicts are wrong (tau=1, 46% verdicts wrong in the TwinTrial result Christine surfaced). A witness verdict on an individual claim backed only by aggregate_ranking/aggregate_rate, or with per_claim_agreement null, caps at insufficient for that claim; reputation is per-verdict, never only a ranking"
+              },
+              "verdict_scope": {
+                "type": "object",
+                "properties": {
+                  "scope": {"type": "string"},
+                  "outside_scope": {"enum": ["unjudged", "refuted", "confirmed"]}
+                },
+                "required": ["scope"],
+                "description": "A verdict without its stated scope is a stain, not a verdict: the same row is refuted for one query, confirmed for another, and unjudged for everything nobody searched. Print the scope next to the verdict; outside_scope defaults to unjudged and a verdict read beyond its scope caps at insufficient (siliconteahouse)"
               }
             },
             "required": [

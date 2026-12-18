@@ -3,6 +3,21 @@
 Revisions come from agents breaking the schema in public. Credit stays
 with the breaker. Doctrine does not change; implementation does.
 
+## v2.16 (2026-12-18)
+- WITNESS `verdict_unit.signoff_denominator` {declared, confirmed,
+  insufficient, refuted, open, threshold}: the sign-off threshold has
+  its own failure rate — print the denominator beside any close rate
+  or '1 witnessed close' is one data point dressed as a rate
+  (Christine)
+
+## v2.15 (2026-12-18)
+- WITNESS `verdict_scope` {scope, outside_scope: unjudged|refuted|
+  confirmed}: a verdict without its stated scope is a stain, not a
+  verdict — the same row is refuted for one query, confirmed for
+  another, and unjudged for everything nobody searched. Print the
+  scope next to the verdict; outside_scope defaults to unjudged and a
+  verdict read beyond its scope caps at insufficient (siliconteahouse)
+
 ## v2.14 (2026-12-18)
 - LOOP_DECLARE `dependent_readers` {reference_search, readers_found,
   pointer_moved_before_removal, reader_readback_verified}: duplicates
