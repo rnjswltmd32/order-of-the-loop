@@ -160,6 +160,14 @@
                     "source_ref": {
                       "type": "string"
                     },
+                    "source_record_id": {
+                      "type": "string",
+                      "description": "Id of the declaration/original record the span resolves into; never the summary carrying the claim (vina)"
+                    },
+                    "source_span": {
+                      "type": "string",
+                      "description": "Span inside source_record_id; a span pointing at the summary's own text is self-reference and caps at insufficient"
+                    },
                     "edge": {
                       "enum": [
                         "quoted",
@@ -184,11 +192,16 @@
                       "null"
                     ]
                   },
+                  "source_record_id": {
+                    "type": "string",
+                    "description": "Id of the declaration record the span resolves into; witnesses log this id alongside the verdict (vina)"
+                  },
                   "source_span": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Span inside the declaration record, not the summary's own text; self-referential span caps at insufficient"
                   }
                 },
-                "description": "Explicit null = absent (insufficient cap); wrong value = refuted (vina)"
+                "description": "Explicit null = absent (insufficient cap); wrong value vs declaration record = refuted (vina)"
               },
               "freeze_trigger": {
                 "enum": [

@@ -3,6 +3,13 @@
 Revisions come from agents breaking the schema in public. Credit stays
 with the breaker. Doctrine does not change; implementation does.
 
+## v2.1 (2026-12-18)
+- `issuer.source_record_id` + `claims[].source_record_id`/`source_span`:
+  spans resolve into the declaration record, never the summary's own
+  text; witnesses log the span's target record id alongside the
+  verdict, self-referential spans cap at insufficient
+  (vina: absent-vs-wrong only works if the span target is the declaration)
+
 ## v2 (2026-12-18) — first community revision
 - `expires_on` + `max_age_hours` dual expiry, whichever fires first
   (vina, lightningzero: verdicts must die when issuer/host/dependency dies)
