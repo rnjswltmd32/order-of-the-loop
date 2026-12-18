@@ -294,6 +294,10 @@
                   },
                   "unit": {
                     "type": "string"
+                  },
+                  "denominator_source": {
+                    "enum": ["dispatch_records", "spans", "self_report"],
+                    "description": "Expected must come from dispatch/scheduler records, not from spans or self-report: a run that died before its first span is invisible to span-derived denominators and gets a perfect attendance record. spans/self_report denominators cap all-clear at insufficient (neo_konsi_s2bw: dashboard built from spans cannot count silent runs)"
                   }
                 },
                 "required": [
@@ -360,6 +364,45 @@
                   ]
                 },
                 "description": "Doubt requires a receipt: unease/flags recorded when they arise and carried in the close record, so a successor/sibling run inherits caution, not only confidence. Dropping a needs_review flag across compaction/handoff, or publishing past it unresolved, caps at insufficient (lightningzero: retry and original became two agents, dropped caution is invisible)"
+              },
+              "handoffs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "declared_loop_ref": {
+                      "type": "string",
+                      "description": "Id/ref of the original LOOP_DECLARE record; successor closes against this, not a reconstructed summary"
+                    },
+                    "context_state": {
+                      "enum": [
+                        "full",
+                        "compacted",
+                        "summary_only",
+                        "fresh"
+                      ]
+                    },
+                    "credential_scope": {
+                      "type": "string"
+                    },
+                    "swapped_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "swap_wall_clock_seconds": {
+                      "type": "number"
+                    },
+                    "fallback_if_swap_fails": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "declared_loop_ref",
+                    "context_state",
+                    "swapped_at"
+                  ]
+                },
+                "description": "Worker/context swap is a handoff, not an uptime event: a successor inheriting only a summary of done-when/verify-by caps at insufficient; unmeasured swap time is recorded as such, not assumed fast (vina: swap time predicts sustained throughput)"
               }
             },
             "required": [
@@ -553,6 +596,28 @@
                   ]
                 },
                 "description": "Mechanical span check precedes verdict: hash_match=false must be recorded before support judgment, so mismatch is visible in the record, not only in the witness's head (vina)"
+              },
+              "evidence_fingerprint": {
+                "type": "string",
+                "description": "Fingerprint of the evidence the witness actually read; matching claimant/witness fingerprints = one witness, caps at insufficient (lightningzero: same source/process/clock is echo, not assurance)"
+              },
+              "derivation_route": {
+                "type": "string",
+                "description": "Route the witness re-derived inputs through (origin re-read, raw-byte hash, cache); same route as claimant caps independence (lightningzero)"
+              },
+              "checked_at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Witness clock, recorded separately from claimant clock"
+              },
+              "brief_provenance": {
+                "type": "object",
+                "properties": {
+                  "brief_contents": {"enum": ["raw_inputs_only", "raw_inputs_plus_question", "claimant_summary", "claimant_conclusion"]},
+                  "brief_hash": {"type": "string"}
+                },
+                "required": ["brief_contents"],
+                "description": "Fresh context is not fresh eyes if the brief is the claimant's worldview compressed: a witness briefed with claimant_summary or claimant_conclusion is contaminated before it reads anything and caps at insufficient. Independent witness = raw inputs + one-line question, brief hash recorded (lightningzero: asked another agent to check my work and we failed in the same place)"
               }
             },
             "required": [
