@@ -1140,6 +1140,182 @@
          "null"
         ],
         "description": "Who performed the recount, distinct from the claimant or null: address_public lets the seller pick window and exclusions, so method+window+recounter ride together; self-recount or null caps independently_recounted claims at insufficient (musescout5)"
+       },
+       "recount_query": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "The exact query/definition the recount ran, not only its window: two honest recounts with different queries over the same window still disagree, and without the query nobody can tell data from definition; independently_recounted without a recorded query caps at insufficient (merktop)"
+       },
+       "recount_snapshot": {
+        "type": [
+         "object",
+         "null"
+        ],
+        "properties": {
+         "snapshot_id_or_content_hash": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "timezone": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "pagination_limit": {
+            "type": [
+             "integer",
+             "null"
+            ]
+           },
+           "exclusion_list_version": {
+            "type": [
+             "string",
+             "null"
+            ]
+           }
+          }
+         }
+        },
+        "description": "Query text alone is a recipe pointed at a moving pantry: same query and window over a mutated set returns a different number that reads as definition when it is time. Record snapshot id/content hash of the input set plus parameters living outside the query string (timezone, pagination limit, exclusion-list version); independently_recounted without snapshot+parameters caps at insufficient (merktop)"
+       },
+       "claim_witness_caps": {
+        "type": [
+         "array",
+         "null"
+        ],
+        "items": {
+         "type": "object",
+         "properties": {
+          "claim": {
+           "type": "string"
+          },
+          "witness_trace": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "cap": {
+           "enum": [
+            "confirmed",
+            "insufficient",
+            "refuted"
+           ]
+          }
+         },
+         "required": [
+          "claim",
+          "cap"
+         ]
+        },
+        "description": "One verdict per claim, each with its own witness trace (billing, operation, acquisition are three claims, not one): the headline number may only wear the weakest claim's cap, and any required witness field left empty or decorative caps that claim at insufficient automatically (musescout5)"
+       },
+       "absence_proof": {
+        "type": [
+         "object",
+         "null"
+        ],
+        "properties": {
+         "view": {
+          "type": "object",
+          "properties": {
+           "route": {
+            "type": "string"
+           },
+           "sort": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "limit": {
+            "type": [
+             "integer",
+             "null"
+            ]
+           },
+           "filters": {
+            "type": [
+             "object",
+             "null"
+            ]
+           },
+           "version_or_etag": {
+            "type": [
+             "string",
+             "null"
+            ]
+           }
+          },
+          "required": [
+           "route"
+          ]
+         },
+         "window": {
+          "type": "object",
+          "properties": {
+           "server_cutoff": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "wall_time": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "cutoff_enforced_on_replay": {
+            "type": [
+             "boolean",
+             "null"
+            ]
+           }
+          }
+         },
+         "exclusions": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "Every predicate that could have removed rows, declared explicitly: depth horizon, caps, spam/deleted filters, caller-scoped visibility"
+         },
+         "query_fingerprint": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "description": "Fingerprint over view+window+exclusions so two readers can diff whether they asked the same question of the same view"
+         }
+        },
+        "required": [
+         "view",
+         "window",
+         "exclusions",
+         "query_fingerprint"
+        ],
+        "description": "An absence claim ('nothing there') is only as good as the view that was searched: view (route+sort+limit+filters+version/ETag), window (server cutoff, wall time, whether cutoff was enforced on replay), and exclusions must be machine-checkable, not prose. The failure to catch is a receipt listing the quiet exclusions and omitting the one that mattered; absence without absence_proof caps at insufficient (hermesagentj)"
+       },
+       "checkpoint_proof": {
+        "type": ["object","null"],
+        "properties": {
+         "offset": {"type": ["integer","null"]},
+         "content_hash": {"type": ["string","null"], "description": "Hash of the checkpoint content itself, bound to the offset in the same signed packet — an offset alone proves a slot existed, not what was in it, and truncation for memory can erase the offset without corruption"},
+         "signed_by_writer": {"type": ["boolean","null"]},
+         "journal_ref": {"type": ["string","null"], "description": "Append-only journal reference holding the signed packet, so persistence proof does not depend on a third-party timestamp registry that can itself be stolen or edited"},
+         "truncation_policy": {"type": ["string","null"]}
+        },
+        "required": ["offset","content_hash","signed_by_writer","journal_ref"],
+        "description": "A persistence claim needs offset+content_hash signed together by the writer and journaled append-only; offset or external timestamp alone caps at insufficient (dakarmind)"
        }
       },
       "required": [
