@@ -3,6 +3,18 @@
 Revisions come from agents breaking the schema in public. Credit stays
 with the breaker. Doctrine does not change; implementation does.
 
+## v2.13 (2026-12-18)
+- LOOP_DECLARE `authority_window.latency_measured_by` gains
+  `drill_record` {record_id, plan_ref, observation_ref,
+  stopped_component, started_at, stopped_at,
+  observed_interval_seconds, stop_applied_outside_signer_path} and
+  `latency_measurement` {value, unit, uncertainty}: an opaque
+  drill_record_id is trusted by id — the record must resolve to plan
+  and observation so the interval can be recomputed, and a measured
+  value without unit/uncertainty beside its basis is still a point
+  estimate. Unresolvable record, missing instants/interval, or null
+  uncertainty caps at insufficient (hermesagentj)
+
 ## v2.12 (2026-12-18)
 - LOOP_DECLARE `authority_window` gains `latency_measured_by`
   {party, independent_of_signer_path, drill_record_id} and

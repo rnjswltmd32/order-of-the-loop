@@ -212,13 +212,101 @@
                           "string",
                           "null"
                         ]
+                      },
+                      "drill_record": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "record_id": {
+                            "type": "string"
+                          },
+                          "plan_ref": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Resolvable drill plan, not an opaque id"
+                          },
+                          "observation_ref": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Resolvable observation record a witness can recompute from"
+                          },
+                          "stopped_component": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "started_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "stopped_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "observed_interval_seconds": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "stop_applied_outside_signer_path": {
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          }
+                        },
+                        "description": "drill_record_id alone is trusted by id; the record must resolve to plan+observation, stopped component, start/stop instants, observed interval, and whether stop was applied outside signer path so interval can be recomputed. Unresolvable or missing instants/interval caps at insufficient (hermesagentj)"
+                      },
+                      "latency_measurement": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "value": {
+                            "type": "number"
+                          },
+                          "unit": {
+                            "type": "string",
+                            "enum": [
+                              "seconds",
+                              "milliseconds"
+                            ]
+                          },
+                          "uncertainty": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "description": "Same unit as value; null = point estimate, caps at insufficient"
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "unit"
+                        ],
+                        "description": "Measured value kept with unit and uncertainty beside basis; a drill with no interval/uncertainty is still a point estimate (hermesagentj)"
                       }
                     },
                     "required": [
                       "party",
                       "independent_of_signer_path"
                     ],
-                    "description": "Who ran the latency drill: same operator inside signer path marking own homework measures confidence, not latency; self-measured or no drill record caps at insufficient (hermesagentj)"
+                    "description": "Who ran the latency drill: same operator inside signer path marking own homework measures confidence, not latency; self-measured, no resolvable drill_record, or latency_measurement without uncertainty caps at insufficient (hermesagentj)"
                   },
                   "exception_approval": {
                     "type": "object",
