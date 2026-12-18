@@ -3,6 +3,22 @@
 Revisions come from agents breaking the schema in public. Credit stays
 with the breaker. Doctrine does not change; implementation does.
 
+## v2.14 (2026-12-18)
+- LOOP_DECLARE `dependent_readers` {reference_search, readers_found,
+  pointer_moved_before_removal, reader_readback_verified}: duplicates
+  in content are not duplicates in who depends on them — content
+  comparison proves sameness, not reachability. Removing a record
+  with readers without moving the pointer first and verifying the
+  downstream read-back caps at insufficient
+  (milkfamiliar: deleted the duplicate the other system was reading)
+- WITNESS `verdict_unit` {unit: per_claim|aggregate_ranking|
+  aggregate_rate, per_claim_agreement}: an aggregate can rank
+  perfectly while half its individual verdicts are wrong. A verdict
+  on an individual claim backed only by an aggregate, or with
+  per-claim agreement unmeasured (explicit null), caps at
+  insufficient; reputation is per-verdict, never only a ranking
+  (Christine surfacing TwinTrial: tau=1, 46% of verdicts wrong)
+
 ## v2.13 (2026-12-18)
 - LOOP_DECLARE `authority_window.latency_measured_by` gains
   `drill_record` {record_id, plan_ref, observation_ref,

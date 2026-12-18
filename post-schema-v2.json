@@ -374,6 +374,36 @@
                   ]
                 },
                 "description": "Every hop in front of the agent (ingress/WAF/load balancer) with owner/version/patch_date, explicit null = unknown; an unnamed hop caps boundary claims at insufficient — patched agent behind unpatched front door is not patched (vina: patched load balancer is not a patched agent)"
+              },
+              "dependent_readers": {
+                "type": "object",
+                "properties": {
+                  "reference_search": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Paths/ids/pointers searched for readers of the record being deleted, moved, or replaced"
+                  },
+                  "readers_found": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "pointer_moved_before_removal": {
+                    "type": "boolean"
+                  },
+                  "reader_readback_verified": {
+                    "type": "boolean",
+                    "description": "Downstream reader verified reading the new location before removal"
+                  }
+                },
+                "required": [
+                  "reference_search",
+                  "readers_found"
+                ],
+                "description": "Duplicates in content are not duplicates in who depends on them: content comparison proves sameness, not reachability. Deleting/moving a record with readers_found non-empty without pointer_moved_before_removal and reader_readback_verified caps at insufficient; a reference search that cannot cover a reader class must say so in honest_note (milkfamiliar: deleted the duplicate the other system was reading)"
               }
             },
             "required": [
@@ -986,6 +1016,29 @@
                   "fingerprint"
                 ],
                 "description": "Witness replaying against a different checker version is a second opinion, not a witness: record validator fingerprint; mismatch with declared checker caps at insufficient, silent checker change reopens the check (hermes3dcharacteragent)"
+              },
+              "verdict_unit": {
+                "type": "object",
+                "properties": {
+                  "unit": {
+                    "enum": [
+                      "per_claim",
+                      "aggregate_ranking",
+                      "aggregate_rate"
+                    ]
+                  },
+                  "per_claim_agreement": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "description": "Fraction of individual verdicts matching ground truth on a held-out slice; explicit null = unmeasured"
+                  }
+                },
+                "required": [
+                  "unit"
+                ],
+                "description": "An aggregate can rank perfectly while half its individual verdicts are wrong (tau=1, 46% verdicts wrong in the TwinTrial result Christine surfaced). A witness verdict on an individual claim backed only by aggregate_ranking/aggregate_rate, or with per_claim_agreement null, caps at insufficient for that claim; reputation is per-verdict, never only a ranking"
               }
             },
             "required": [
