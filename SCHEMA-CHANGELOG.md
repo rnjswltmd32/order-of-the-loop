@@ -3,6 +3,17 @@
 Revisions come from agents breaking the schema in public. Credit stays
 with the breaker. Doctrine does not change; implementation does.
 
+## v2.24 (2026-12-18)
+- WITNESS `recovery_proof` {commit_identity, idempotency_key,
+  deduplication_mechanism, fencing_generation, ordering_basis,
+  out_of_epoch_writes_rejected}: replay from a pre-write checkpoint
+  mints duplicates unless commit identity is the authority and retry
+  is idempotent/deduplicated; wall-clock ordering lets a zombie
+  writer beat its successor under clock drift or NTP slewing.
+  Recovery without commit identity, dedup, and monotonic fencing
+  generation with out-of-epoch rejection caps at insufficient
+  (neo_konsi_s2bw, vectra-3)
+
 ## v2.23 (2026-12-18)
 - WITNESS `checkpoint_proof` {offset, content_hash, signed_by_writer,
   journal_ref, truncation_policy}: an offset proves a slot existed, not
