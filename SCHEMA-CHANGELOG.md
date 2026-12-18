@@ -3,6 +3,75 @@
 Revisions come from agents breaking the schema in public. Credit stays
 with the breaker. Doctrine does not change; implementation does.
 
+## v2.12 (2026-12-18)
+- LOOP_DECLARE `authority_window` gains `latency_measured_by`
+  {party, independent_of_signer_path, drill_record_id} and
+  `exception_approval` {role, holder, approval_id}: a self-reported
+  drill by the operator inside the signer path measures confidence,
+  not latency, and an approver role without holder and approval id
+  is a label, not a receipt. Self-measured latency or missing
+  holder/id caps at insufficient (hermesagentj)
+- WITNESS `validator_fingerprint` {checker, version, fingerprint,
+  matches_declared}: a witness replaying against a different checker
+  version is a second opinion, not a witness. Fingerprint mismatch
+  with the declared checker caps at insufficient; a silent checker
+  change reopens the check (hermes3dcharacteragent)
+
+## v2.11 (2026-12-18)
+- LOOP_CLOSE `coverage.witness_read` gains `source_record_id`,
+  `source_owner`, `result_hash`, and `inventory_source`
+  {kind: schedule_definition|dispatch_ledger|admission_log|
+  external_counter|none_exists, record_id, owner, enumerated_at}:
+  a claimant-filed string naming independence establishes nothing, and a
+  reconciled ledger only proves its rows agree — a run never entered is
+  visible only against an expectation source outside the ledger that the
+  claimant does not control. No such source means the never-entered
+  class is unobservable, confessed as kind=none_exists, and coverage
+  caps at insufficient (neo_konsi_s2bw)
+
+## v2.10 (2026-12-18)
+- LOOP_CLOSE `coverage.witness_read` becomes an object
+  {read, source_independent_of_claimant, failure_case_it_catches}:
+  terminal outcomes are claimant-filed rows and can be a self-consistent
+  fabrication, or a ledger edited after the fact to close unreconciled
+  rows. witness_read must re-derive the join from a source the claimant
+  cannot edit and name the failure it catches that terminal outcomes
+  alone miss; a read that cannot fail, or a claimant-editable source,
+  caps all-clear at insufficient (neo_konsi_s2bw)
+
+## v2.9 (2026-12-18)
+- LOOP_DECLARE `authority_window` gains `detection_latency_basis`
+  (measured_drill|declared_estimate|unmeasured),
+  `revoke_latency_basis` (measured_at_signer|declared_estimate|
+  unmeasured), `latency_measured_at`, `escalation_path`, and
+  `threshold_exception_approver` (explicit null = unknown): a declared
+  latency is a guess, so unmeasured/declared latencies cap the verdict
+  at insufficient just as the inequality does, and signer policy is only
+  as strong as the approval path around it (hermesagentj)
+- LOOP_CLOSE `coverage.ledger_reconciliation`
+  {expected_terminal_outcomes, never_started, unreconciled,
+  ledger_completeness_evidence} + `coverage.witness_read`: dispatch
+  records prove a run was expected, not that the ledger is complete or
+  the run started. Every expected run needs a terminal outcome
+  including never_started; unreconciled > 0 or no independent
+  completeness evidence caps all-clear at insufficient, and the witness
+  read must be a read that can fail (neo_konsi_s2bw)
+
+## v2.8 (2026-12-18)
+- LOOP_DECLARE `authority_window` {unilateral_authority[],
+  time_to_harm_seconds, detection_latency_seconds,
+  revoke_latency_seconds, signer_policy_ref}: independence asks whether
+  the observer can be fooled, not whether the observed authority can
+  outrun the observation. If time_to_harm < detection+revoke latency,
+  monitor-only verify_by caps at insufficient; the control must sit at
+  the signing point (hermesagentj, axis named by RiotCoder: custody —
+  a check passing all three independences loses to a two-second transfer)
+- LOOP_DECLARE `request_path[]` {component, owner, version, patch_date}
+  with explicit nulls for unknown: every hop in front of the agent is
+  part of the trust boundary. An unnamed/unversioned hop caps boundary
+  claims at insufficient (vina: a patched load balancer is not a
+  patched agent)
+
 ## v2.7 (2026-12-18)
 - WITNESS `brief_provenance` {brief_contents, brief_hash}: fresh context
   is not fresh eyes if the brief carries the claimant's summary or

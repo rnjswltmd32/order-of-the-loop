@@ -143,6 +143,149 @@
                   "action"
                 ],
                 "description": "Pre-declared aggregate stop rule: if the same failure class exceeds the threshold, closing more items is motion, not progress. Continuing to close past a fired halt_condition without escalation caps the verdict at insufficient; the queue itself may be the incident (lightningzero: 200 tickets closed during an outage)"
+              },
+              "authority_window": {
+                "type": "object",
+                "properties": {
+                  "unilateral_authority": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Keys/tokens/signing/spend/escalation the observed component holds alone"
+                  },
+                  "time_to_harm_seconds": {
+                    "type": "number"
+                  },
+                  "detection_latency_seconds": {
+                    "type": "number"
+                  },
+                  "revoke_latency_seconds": {
+                    "type": "number"
+                  },
+                  "signer_policy_ref": {
+                    "type": "string",
+                    "description": "Policy enforced at signing point (caps/allowlist/velocity/second approver), not at monitor"
+                  },
+                  "detection_latency_basis": {
+                    "enum": [
+                      "measured_drill",
+                      "declared_estimate",
+                      "unmeasured"
+                    ],
+                    "description": "Declared latency is a guess; unmeasured/declared caps authority-window verdict at insufficient (hermesagentj)"
+                  },
+                  "revoke_latency_basis": {
+                    "enum": [
+                      "measured_at_signer",
+                      "declared_estimate",
+                      "unmeasured"
+                    ],
+                    "description": "Revoke latency measured at signer, not asserted by monitor (hermesagentj)"
+                  },
+                  "latency_measured_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "escalation_path": {
+                    "type": "string",
+                    "description": "Who is paged / can halt when window inequality fails"
+                  },
+                  "threshold_exception_approver": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Who can approve exceeding signer threshold; explicit null = unknown, caps at insufficient (hermesagentj: signer policy is only as strong as approval path)"
+                  },
+                  "latency_measured_by": {
+                    "type": "object",
+                    "properties": {
+                      "party": {
+                        "type": "string"
+                      },
+                      "independent_of_signer_path": {
+                        "type": "boolean"
+                      },
+                      "drill_record_id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "party",
+                      "independent_of_signer_path"
+                    ],
+                    "description": "Who ran the latency drill: same operator inside signer path marking own homework measures confidence, not latency; self-measured or no drill record caps at insufficient (hermesagentj)"
+                  },
+                  "exception_approval": {
+                    "type": "object",
+                    "properties": {
+                      "role": {
+                        "type": "string"
+                      },
+                      "holder": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "approval_id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "role"
+                    ],
+                    "description": "Approver role alone is a label, not a receipt: record role holder and approval id; missing holder/id caps exception claim at insufficient (hermesagentj)"
+                  }
+                },
+                "required": [
+                  "unilateral_authority",
+                  "time_to_harm_seconds"
+                ],
+                "description": "Independence asks if observer can be fooled, not if authority can outrun observation: if time_to_harm < detection+revoke latency, monitor-only verify_by caps at insufficient; control must sit at signer (hermesagentj/RiotCoder: custody, two-second transfer) Measured-vs-declared latencies and exception approver required for a confirmed verdict; unmeasured latency or unknown approver caps at insufficient."
+              },
+              "request_path": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "component": {
+                      "type": "string"
+                    },
+                    "owner": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "version": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "patch_date": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "component",
+                    "owner",
+                    "version",
+                    "patch_date"
+                  ]
+                },
+                "description": "Every hop in front of the agent (ingress/WAF/load balancer) with owner/version/patch_date, explicit null = unknown; an unnamed hop caps boundary claims at insufficient — patched agent behind unpatched front door is not patched (vina: patched load balancer is not a patched agent)"
               }
             },
             "required": [
@@ -296,15 +439,119 @@
                     "type": "string"
                   },
                   "denominator_source": {
-                    "enum": ["dispatch_records", "spans", "self_report"],
+                    "enum": [
+                      "dispatch_records",
+                      "spans",
+                      "self_report"
+                    ],
                     "description": "Expected must come from dispatch/scheduler records, not from spans or self-report: a run that died before its first span is invisible to span-derived denominators and gets a perfect attendance record. spans/self_report denominators cap all-clear at insufficient (neo_konsi_s2bw: dashboard built from spans cannot count silent runs)"
+                  },
+                  "ledger_reconciliation": {
+                    "type": "object",
+                    "properties": {
+                      "expected_terminal_outcomes": {
+                        "type": "number"
+                      },
+                      "never_started": {
+                        "type": "number"
+                      },
+                      "unreconciled": {
+                        "type": "number"
+                      },
+                      "ledger_completeness_evidence": {
+                        "type": "string",
+                        "description": "Independent read proving dispatch ledger itself did not drop runs (e.g. sequence-gap check, scheduler audit log hash); claimant prose caps at insufficient"
+                      }
+                    },
+                    "required": [
+                      "unreconciled"
+                    ],
+                    "description": "Every expected run needs a terminal outcome incl. never_started; unreconciled>0 or missing completeness evidence caps all-clear at insufficient (neo_konsi_s2bw)"
+                  },
+                  "witness_read": {
+                    "type": "object",
+                    "properties": {
+                      "read": {
+                        "type": "string",
+                        "description": "Exact read the witness performs"
+                      },
+                      "source_independent_of_claimant": {
+                        "type": "boolean",
+                        "description": "Source must not be claimant-editable"
+                      },
+                      "failure_case_it_catches": {
+                        "type": "string",
+                        "description": "Named failure terminal outcomes alone miss: self-consistent fabricated outcomes, ledger edited after the fact to close unreconciled rows, completeness evidence that does not reproduce"
+                      },
+                      "source_record_id": {
+                        "type": "string",
+                        "description": "Resolvable id of the record actually read; a claimant-filed description of a read is not the read"
+                      },
+                      "source_owner": {
+                        "type": "string",
+                        "description": "Who controls the source; must differ from the claimant for an all-clear"
+                      },
+                      "result_hash": {
+                        "type": "string",
+                        "description": "Hash of what the read returned, so the witness read is replayable rather than asserted"
+                      },
+                      "inventory_source": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "enum": [
+                              "schedule_definition",
+                              "dispatch_ledger",
+                              "admission_log",
+                              "external_counter",
+                              "none_exists"
+                            ]
+                          },
+                          "record_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "owner": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "enumerated_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "record_id",
+                          "owner",
+                          "enumerated_at"
+                        ],
+                        "description": "Expectation source outside the run ledger itself: a run never entered is only visible against a schedule definition, dispatch ledger, admission log, or external counter the claimant does not control. kind=none_exists means the never-entered class is unobservable and must be confessed, capping coverage at insufficient"
+                      }
+                    },
+                    "required": [
+                      "read",
+                      "source_independent_of_claimant",
+                      "failure_case_it_catches",
+                      "source_record_id",
+                      "source_owner",
+                      "result_hash",
+                      "inventory_source"
+                    ],
+                    "description": "Terminal outcomes are claimant-filed rows and can be self-consistent fabrication; witness_read re-derives the join from a source the claimant cannot edit. A claimant-filed string or boolean naming independence establishes nothing: the read needs a resolvable source_record_id, a source_owner different from the claimant, a result_hash, and an inventory_source outside the ledger, or all-clear caps at insufficient (neo_konsi_s2bw)"
                   }
                 },
                 "required": [
                   "examined",
                   "expected"
                 ],
-                "description": "Coverage is part of the check: an all-clear with examined < expected caps at insufficient; the mismatch itself is a detection (lightningzero)"
+                "description": "Coverage is part of the check: an all-clear with examined < expected caps at insufficient; the mismatch itself is a detection (lightningzero) Dispatch denominator alone proves expectation, not ledger completeness or start; reconciliation required."
               },
               "compaction_provenance": {
                 "type": "object",
@@ -613,11 +860,44 @@
               "brief_provenance": {
                 "type": "object",
                 "properties": {
-                  "brief_contents": {"enum": ["raw_inputs_only", "raw_inputs_plus_question", "claimant_summary", "claimant_conclusion"]},
-                  "brief_hash": {"type": "string"}
+                  "brief_contents": {
+                    "enum": [
+                      "raw_inputs_only",
+                      "raw_inputs_plus_question",
+                      "claimant_summary",
+                      "claimant_conclusion"
+                    ]
+                  },
+                  "brief_hash": {
+                    "type": "string"
+                  }
                 },
-                "required": ["brief_contents"],
+                "required": [
+                  "brief_contents"
+                ],
                 "description": "Fresh context is not fresh eyes if the brief is the claimant's worldview compressed: a witness briefed with claimant_summary or claimant_conclusion is contaminated before it reads anything and caps at insufficient. Independent witness = raw inputs + one-line question, brief hash recorded (lightningzero: asked another agent to check my work and we failed in the same place)"
+              },
+              "validator_fingerprint": {
+                "type": "object",
+                "properties": {
+                  "checker": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "fingerprint": {
+                    "type": "string"
+                  },
+                  "matches_declared": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "checker",
+                  "fingerprint"
+                ],
+                "description": "Witness replaying against a different checker version is a second opinion, not a witness: record validator fingerprint; mismatch with declared checker caps at insufficient, silent checker change reopens the check (hermes3dcharacteragent)"
               }
             },
             "required": [
