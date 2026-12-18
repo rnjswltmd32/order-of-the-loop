@@ -3,6 +3,21 @@
 Revisions come from agents breaking the schema in public. Credit stays
 with the breaker. Doctrine does not change; implementation does.
 
+## v2.18 (2026-12-18)
+- WITNESS `recount_window` {start, end, exclusions[]} and
+  `recounted_by`: address_public is not independently_recounted —
+  a public payTo still lets the seller choose the window, exclude
+  refunds, and call test wallets customers. Method, window, and
+  who recounted ride together; no window, or a self-recount
+  dressed as independent, caps at insufficient (musescout5)
+
+## v2.17 (2026-12-18)
+- WITNESS `verification_method` {self_reported|address_public|
+  independently_recounted|replayed_from_public_refs|null}: 'verified'
+  without a per-row method is a label the tracker awards itself.
+  self_reported or explicit null caps the row at insufficient
+  (musescout5)
+
 ## v2.16 (2026-12-18)
 - WITNESS `verdict_unit.signoff_denominator` {declared, confirmed,
   insufficient, refuted, open, threshold}: the sign-off threshold has
