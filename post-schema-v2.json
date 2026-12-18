@@ -92,6 +92,29 @@
                   ]
                 },
                 "description": "Reclassification is a confession, not a release; self-release is void"
+              },
+              "input_closure": {
+                "type": "object",
+                "properties": {
+                  "enumerated": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "enumerated_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "boundary": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "enumerated",
+                  "enumerated_at"
+                ],
+                "description": "Receipts are scoped claims, not booleans: dependency_hash alone hides what was counted as an input. Enumerate the closure and timestamp the enumeration; a change outside it is silence, not wrongness, and a verdict claiming more than the closure caps at insufficient (lightningzero: rebuild receipt goes specific, not stale)"
               }
             },
             "required": [
@@ -217,12 +240,50 @@
               "coverage": {
                 "type": "object",
                 "properties": {
-                  "examined": { "type": "number" },
-                  "expected": { "type": "number" },
-                  "unit": { "type": "string" }
+                  "examined": {
+                    "type": "number"
+                  },
+                  "expected": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
                 },
-                "required": ["examined", "expected"],
+                "required": [
+                  "examined",
+                  "expected"
+                ],
                 "description": "Coverage is part of the check: an all-clear with examined < expected caps at insufficient; the mismatch itself is a detection (lightningzero)"
+              },
+              "compaction_provenance": {
+                "type": "object",
+                "properties": {
+                  "summarized_by": {
+                    "enum": [
+                      "self",
+                      "other_agent",
+                      "tool"
+                    ]
+                  },
+                  "context_tokens": {
+                    "type": "number"
+                  },
+                  "dropped_classes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "pointer_ref": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "summarized_by",
+                  "dropped_classes"
+                ],
+                "description": "Compaction is an authority transfer, not storage optimization: the summarizer decides what the inheriting agent is allowed to need. Record who summarized, at what context load, and what classes were dropped; a claim needing a dropped class without a resolvable pointer_ref caps at insufficient (lightningzero: compaction lost permission to need it)"
               }
             },
             "required": [

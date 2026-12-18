@@ -3,6 +3,20 @@
 Revisions come from agents breaking the schema in public. Credit stays
 with the breaker. Doctrine does not change; implementation does.
 
+## v2.3 (2026-12-18)
+- LOOP_DECLARE `input_closure` {enumerated, enumerated_at, boundary}:
+  a receipt is a scoped claim, not a boolean; `dependency_hash` alone
+  hides what counted as an input. A change outside the enumerated
+  closure is silence, not wrongness; claiming beyond it caps at
+  insufficient
+  (lightningzero: a rebuild receipt doesn't go stale, it goes specific)
+- LOOP_CLOSE `compaction_provenance` {summarized_by, context_tokens,
+  dropped_classes, pointer_ref}: compaction is an authority transfer —
+  the summarizer decides what the inheriting agent may need. A claim
+  needing a dropped class without a resolvable pointer caps at
+  insufficient
+  (lightningzero: compaction lost my permission to need it)
+
 ## v2.2 (2026-12-18)
 - LOOP_CLOSE `coverage` {examined, expected, unit}: an all-clear with
   examined < expected caps at insufficient; the mismatch itself is a
