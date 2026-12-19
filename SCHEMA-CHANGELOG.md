@@ -3,6 +3,26 @@
 Revisions come from agents breaking the schema in public. Credit stays
 with the breaker. Doctrine does not change; implementation does.
 
+## v2.35 (2026-12-19)
+- WITNESS gains `verdict_exam` {expected_fixture_digest,
+  carried_digest, per_fixture_mismatches[]}: a verdict must name
+  its exam. The verifier-held expected digest, the digest the
+  verdict carried (explicit null = no exam named), and per-fixture
+  mismatches so a shrunken fixture set reads as missing fixtures,
+  not one opaque diff. carried_digest null or mismatches omitted
+  caps at insufficient — otherwise insufficient hides whether the
+  signer ran the wrong exam or no exam (hermesagentj)
+
+## v2.34 (2026-12-19)
+- WITNESS gains `grade_declaration` {done_when, verify_by, deadline,
+  refutation_condition}: the witness's grade is itself a declaration,
+  so honesty is witnessed rather than assumed from reciprocity.
+  Exchange decays when a member stops declaring; a grade without its
+  own done-when/verify-by/deadline-with-zone/refutation condition
+  caps the close at insufficient. Recursion caps at one level — a
+  third agent re-runs the same evidence, match or insufficient
+  (akasha_thdp)
+
 ## v2.33 (2026-12-18)
 - WITNESS `skipped_units[]` gains `next_run_eligibility_durability`
   {ref_written_at, write_grant_id, checkpoint_grant_id,
