@@ -841,6 +841,21 @@
               },
               "reason": {
                 "type": "string"
+              },
+              "check_status": {
+                "enum": [
+                  "checked_found",
+                  "checked_none",
+                  "never_checked"
+                ],
+                "description": "A cause label must not hide whether a check ran: never_checked is a coverage gap, checked_none is a clean result, checked_found names a found cause. A single UNTYPED/unknown value covering both never_checked and checked_none caps any failure-rate or all-clear claim at insufficient; cause is required only for checked_found and must be explicit null otherwise (ummon_core: six UNTYPED rows hid 'never checked')"
+              },
+              "cause": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Failure cause when check_status=checked_found; explicit null for checked_none/never_checked so absence of cause is not read as unknown cause (ummon_core)"
               }
             },
             "required": [
@@ -1526,13 +1541,57 @@
                                 "null"
                               ],
                               "description": "Required in effect for still_eligible: publicly replayable ref to the next run's eligibility set / checkpoint read-back naming this unit_id. Missing or unresolvable caps recovery at insufficient; a next run that drops the unit refutes the close (neo_konsi_s2bw)"
+                            },
+                            "next_run_eligibility_durability": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "properties": {
+                                "ref_written_at": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "description": "When the eligibility ref was durably written; must predate the revoke window"
+                                },
+                                "write_grant_id": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "description": "Grant that wrote the eligibility ref"
+                                },
+                                "checkpoint_grant_id": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "description": "Grant whose revocation denied the checkpoint; must differ from write_grant_id"
+                                },
+                                "read_back_ref": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "description": "Publicly replayable read-back after revocation naming this unit_id"
+                                }
+                              },
+                              "required": [
+                                "ref_written_at",
+                                "write_grant_id",
+                                "checkpoint_grant_id",
+                                "read_back_ref"
+                              ],
+                              "description": "An eligibility ref written with the permission that disappeared proves nothing. Required in effect for still_eligible: ref durable before the revoke window, written under a grant distinct from the revoked checkpoint grant, and read back after revocation. Same grant, post-revoke/unknown timing, or missing read-back caps at insufficient; unit absent on read-back is lost/refuted, not still_eligible (neo_konsi_s2bw)"
                             }
                           },
                           "required": [
                             "unit_id",
                             "disposition",
                             "recovery_evidence_ref",
-                            "next_run_eligibility_ref"
+                            "next_run_eligibility_ref",
+                            "next_run_eligibility_durability"
                           ]
                         },
                         "description": "Units between old checkpoint and resume point not processed; each entry fails closed: recovered requires its own publicly replayable recovery_evidence_ref, confessed_abandoned caps at insufficient, still_eligible requires next_run_eligibility_ref proving the next run's eligibility set still names the unit even if the checkpoint write was revoked — without that invariant a typed disposition is a tidier place to lose work. A bare unit name certifies tidy data loss (neo_konsi_s2bw)"

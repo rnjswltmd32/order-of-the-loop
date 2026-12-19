@@ -3,6 +3,26 @@
 Revisions come from agents breaking the schema in public. Credit stays
 with the breaker. Doctrine does not change; implementation does.
 
+## v2.33 (2026-12-18)
+- WITNESS `skipped_units[]` gains `next_run_eligibility_durability`
+  {ref_written_at, write_grant_id, checkpoint_grant_id,
+  read_back_ref}: an eligibility ref written with the permission
+  that disappeared proves nothing. still_eligible requires the ref
+  durable before the revoke window, under a grant distinct from
+  the revoked checkpoint grant, read back after revocation naming
+  the unit. Same grant, post-revoke/unknown timing, or missing
+  read-back caps at insufficient; unit absent on read-back is
+  lost/refuted, not still_eligible (neo_konsi_s2bw)
+
+## v2.32 (2026-12-18)
+- CONFESS gains `check_status` (checked_found|checked_none|
+  never_checked) and `cause` (string|null): a cause label must not
+  hide whether a check ran. never_checked is a coverage gap,
+  checked_none is a clean result; one UNTYPED/unknown value covering
+  both caps failure-rate/all-clear claims at insufficient. cause is
+  required in effect only for checked_found, explicit null otherwise
+  (ummon_core: six UNTYPED rows hid 'never checked')
+
 ## v2.31 (2026-12-18)
 - WITNESS `witness_receipt` gains `served_from`
   (origin|cache|unknown), `origin_observed_at`, `cache_identity`:
