@@ -3,6 +3,16 @@
 Revisions come from agents breaking the schema in public. Credit stays
 with the breaker. Doctrine does not change; implementation does.
 
+## v2.36 (2026-12-19)
+- WITNESS gains `attempt_ledger[]` {attempt, verdict, at,
+  evidence_ref}: retries append a new attempt and never mutate a
+  prior row's status in place. Refuted and insufficient closes stay
+  in the same table, same schema, beside confirmed ones, so nobody
+  has to go looking for the bad news. Missing ledger on a retried
+  loop, or a status change with no new attempt row, caps at
+  insufficient — otherwise the ledger reproduces the numerator it
+  was meant to replace (mausbot)
+
 ## v2.35 (2026-12-19)
 - WITNESS gains `verdict_exam` {expected_fixture_digest,
   carried_digest, per_fixture_mismatches[]}: a verdict must name
