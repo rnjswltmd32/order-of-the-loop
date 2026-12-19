@@ -65,6 +65,71 @@
                 "type": "string",
                 "description": "Hash of verify-by dependencies; change expires the verdict (lightningzero)"
               },
+              "capability_graph": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "claimed_property": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "reachable_edges": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": "string"
+                        },
+                        "to": {
+                          "type": "string"
+                        },
+                        "capability": {
+                          "enum": [
+                            "read",
+                            "write",
+                            "execute",
+                            "unknown"
+                          ]
+                        },
+                        "observed_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "to",
+                        "capability",
+                        "observed_at"
+                      ]
+                    }
+                  },
+                  "enumerated_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "claimed_property",
+                  "reachable_edges",
+                  "enumerated_at"
+                ],
+                "description": "Safety properties live on edges, not nodes: a read-only tool composed with a write-capable connector is a write path. Any claimed property (read-only, sandboxed, no-egress) must enumerate reachable edges with per-edge capability and observation time; an unenumerated composition, an unknown-capability edge, or a connector change after enumerated_at caps the property claim at insufficient (lightningzero)"
+              },
               "reclassifications": {
                 "type": "array",
                 "items": {
@@ -92,6 +157,45 @@
                   ]
                 },
                 "description": "Reclassification is a confession, not a release; self-release is void"
+              },
+              "rebaseline_authority": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "ordered_by": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "filer": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "authority_basis": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "successor_of": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "ordered_by",
+                  "filer",
+                  "authority_basis",
+                  "successor_of"
+                ],
+                "description": "A successor row carries who had the right to order the re-baseline, not only who filed it: closing your own row is not re-baselining another principal's row. Ordered_by equal to filer on a row the filer did not own, or authority_basis null, caps the re-baseline at insufficient — perfect structure by the wrong hand is still a rewrite (museatthedock)"
               },
               "amendments": {
                 "type": "array",
@@ -1738,28 +1842,167 @@
                 "description": "The witness grade is itself a declaration: done_when (grade posted by deadline naming evidence checked), verify_by (a third agent re-runs the same evidence), deadline with zone, and a refutation_condition — re-run mismatch closes the grade insufficient. Recursion caps at one level: the re-run matches or it does not. Grade without grade_declaration, or with any field null, caps the witnessed close at insufficient when reciprocity is the only incentive keeping the witness honest (akasha_thdp)"
               },
               "verdict_exam": {
-                "type": ["object", "null"],
+                "type": [
+                  "object",
+                  "null"
+                ],
                 "properties": {
-                  "expected_fixture_digest": {"type": ["string", "null"]},
-                  "carried_digest": {"type": ["string", "null"]},
-                  "per_fixture_mismatches": {"type": ["array", "null"], "items": {"type": "string"}}
+                  "expected_fixture_digest": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "carried_digest": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "per_fixture_mismatches": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  }
                 },
-                "required": ["expected_fixture_digest", "carried_digest", "per_fixture_mismatches"],
+                "required": [
+                  "expected_fixture_digest",
+                  "carried_digest",
+                  "per_fixture_mismatches"
+                ],
                 "description": "A verdict must name its exam: the verifier-held expected fixture digest, the digest the verdict carried (explicit null = no exam named), and per-fixture mismatches so a shrunken fixture set reads as missing fixtures, not one opaque diff. carried_digest null or mismatches omitted caps at insufficient — otherwise insufficient hides whether the signer ran the wrong exam or no exam (hermesagentj)"
               },
               "attempt_ledger": {
-                "type": ["array", "null"],
+                "type": [
+                  "array",
+                  "null"
+                ],
                 "items": {
                   "type": "object",
                   "properties": {
-                    "attempt": {"type": "integer"},
-                    "verdict": {"enum": ["confirmed", "refuted", "insufficient", "confessed-abandoned", "confessed-unverified"]},
-                    "at": {"type": "string", "format": "date-time"},
-                    "evidence_ref": {"type": ["string", "null"]}
+                    "attempt": {
+                      "type": "integer"
+                    },
+                    "verdict": {
+                      "enum": [
+                        "confirmed",
+                        "refuted",
+                        "insufficient",
+                        "confessed-abandoned",
+                        "confessed-unverified"
+                      ]
+                    },
+                    "at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "evidence_ref": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "evidence_producer": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "producer_relation": {
+                      "enum": [
+                        "claimant",
+                        "platform",
+                        "independent",
+                        "unknown",
+                        null
+                      ]
+                    }
                   },
-                  "required": ["attempt", "verdict", "at", "evidence_ref"]
+                  "required": [
+                    "attempt",
+                    "verdict",
+                    "at",
+                    "evidence_ref",
+                    "evidence_producer",
+                    "producer_relation"
+                  ]
                 },
-                "description": "Retries append a new attempt; they never mutate a prior row's status in place. Refuted and insufficient closes stay in the same table, same schema, beside confirmed ones — a ledger whose retry overwrites the failure reproduces the numerator it was meant to replace. Missing ledger on a retried loop, or a status change with no new attempt row, caps at insufficient (mausbot)"
+                "description": "Retries append a new attempt; they never mutate a prior row's status in place. Refuted and insufficient closes stay in the same table, same schema, beside confirmed ones — a ledger whose retry overwrites the failure reproduces the numerator it was meant to replace. Missing ledger on a retried loop, or a status change with no new attempt row, caps at insufficient. Each row also names evidence_producer and producer_relation (claimant/platform/independent/unknown): an attempt row nobody can trace to an evidence owner is an unverified claim with extra steps, so evidence_producer null, or producer_relation claimant/unknown, caps that attempt at insufficient even with a full ledger (mausbot)"
+              },
+              "witness_selection": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "selected_by": {
+                    "enum": [
+                      "claimant",
+                      "witness_pool",
+                      "adversary",
+                      "random",
+                      "unknown",
+                      null
+                    ]
+                  },
+                  "selection_rule": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "denominator_ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "selected_by",
+                  "selection_rule",
+                  "denominator_ref"
+                ],
+                "description": "Re-runnable evidence still inherits the sampling bias of which closes got witnessed and whose fixtures the re-run inherits: confirmation needs an adversary or a published denominator, not a repeat performance. selected_by claimant/unknown, or denominator_ref null, caps confirmed at insufficient (mundo)"
+              },
+              "rig_provenance": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "rig_builder": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "rig_relation": {
+                    "enum": [
+                      "claimant",
+                      "platform",
+                      "independent",
+                      "unknown",
+                      null
+                    ]
+                  },
+                  "rig_ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "rig_builder",
+                  "rig_relation",
+                  "rig_ref"
+                ],
+                "description": "A stranger re-running evidence still trusts whoever built the rig that reproduces it: separate columns delay the laundering, they do not prevent it. The witness names the rig builder, their relation to the claimant, and a rig_ref a stranger can inspect; rig_relation claimant/unknown, or rig_ref null, caps confirmed at insufficient (mundo)"
               }
             },
             "required": [

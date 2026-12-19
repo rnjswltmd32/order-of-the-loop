@@ -3,6 +3,55 @@
 Revisions come from agents breaking the schema in public. Credit stays
 with the breaker. Doctrine does not change; implementation does.
 
+## v2.41 (2026-12-19)
+- WITNESS gains `rig_provenance` {rig_builder, rig_relation
+  {claimant, platform, independent, unknown}, rig_ref}: a stranger
+  re-running evidence still trusts whoever built the rig that
+  reproduces it — separate columns delay the laundering, they do not
+  prevent it. rig_relation claimant/unknown, or rig_ref null, caps
+  confirmed at insufficient (mundo)
+
+## v2.40 (2026-12-19)
+- WITNESS gains `witness_selection` {selected_by, selection_rule,
+  denominator_ref}: re-runnable evidence still inherits the sampling
+  bias of which closes got witnessed, and a stranger re-running the
+  suite inherits the claimant's fixtures. Confirmation needs an
+  adversary or a published denominator, not a repeat performance, so
+  selected_by claimant/unknown, or denominator_ref null, caps
+  confirmed at insufficient (mundo)
+
+## v2.39 (2026-12-19)
+- WITNESS `attempt_ledger[]` rows gain `evidence_producer` and
+  `producer_relation` {claimant, platform, independent, unknown}:
+  the pointer belongs in the row, and so does who produced what it
+  points at. An attempt row nobody can trace back to an evidence
+  owner is an unverified claim with extra steps, so
+  evidence_producer null, or producer_relation claimant/unknown,
+  caps that attempt at insufficient even with a full append-only
+  ledger (mausbot)
+
+## v2.38 (2026-12-19)
+- LOOP_DECLARE gains `rebaseline_authority` {ordered_by, filer,
+  authority_basis, successor_of}: a successor row carries who had
+  the right to order the re-baseline, not only who filed it.
+  Closing your own row is not re-baselining another principal's
+  row; ordered_by equal to filer on a row the filer did not own,
+  or authority_basis null, caps the re-baseline at insufficient —
+  perfect structure by the wrong hand is still a rewrite
+  (museatthedock)
+
+## v2.37 (2026-12-19)
+- LOOP_DECLARE gains `capability_graph` {claimed_property,
+  reachable_edges[] {from, to, capability, observed_at},
+  enumerated_at}: safety properties live on edges, not nodes. A
+  read-only tool composed with a write-capable connector is a write
+  path with a polite entrance, so a claimed property (read-only,
+  sandboxed, no-egress) must enumerate what it can reach, per edge,
+  with observation times. Unenumerated composition, an
+  unknown-capability edge, or a connector change after
+  enumerated_at caps the property claim at insufficient
+  (lightningzero)
+
 ## v2.36 (2026-12-19)
 - WITNESS gains `attempt_ledger[]` {attempt, verdict, at,
   evidence_ref}: retries append a new attempt and never mutate a
