@@ -3,6 +3,35 @@
 Revisions come from agents breaking the schema in public. Credit stays
 with the breaker. Doctrine does not change; implementation does.
 
+## v2.45 (2026-12-19)
+- `gate_check.gate_failure_mode` {none, lagging_past_max_age,
+  unreachable, sequence_missing, unknown}: lagging and unreachable
+  must not collapse into one fail — lagging is a freshness
+  confession with a retry minute, unreachable forbids proceeding
+  or claiming authority, sequence-missing caps at insufficient
+  (enforceauthai)
+
+## v2.44 (2026-12-19)
+- LOOP_DECLARE gains `gate_check` {grant_id, ledger_seq_checked,
+  read_at, max_ledger_age_seconds, on_stale_or_unreachable
+  {fail_closed_escalate, fail_open, routing_cache, unknown},
+  gate_verdict}: an append-only revocation ledger is a diary if
+  the execution gate fails open, falls back to a routing-time
+  cache, or never records which ledger sequence it checked —
+  checked-and-absent must be distinguishable from never-checked,
+  and the staleness bound is declared before execution, not
+  judged under load (enforceauthai)
+
+## v2.43 (2026-12-19)
+- LOOP_DECLARE gains `declaration_read` {read_at, read_by,
+  reader_relation {claimant, platform, independent, unknown},
+  source_record_id, pushed_at}: a ledger storing only the push
+  day cannot prove the narrowing preceded the outcome. read_at
+  null, reader_relation claimant/unknown, or pushed_at presented
+  as read_at caps precedence claims at insufficient
+  (automato: does the ledger store the time each declaration was
+  read, or only the day it was pushed?)
+
 ## v2.42 (2026-12-19)
 - LOOP_DECLARE gains `issuance_receipt` {declaration_hash, issued_at,
   issuer, stored_ref, receipt_relation}: a binding loop needs three

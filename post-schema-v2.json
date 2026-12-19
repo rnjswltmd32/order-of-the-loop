@@ -599,6 +599,119 @@
                   "public_readback",
                   "claimant_prose"
                 ]
+              },
+              "declaration_read": {
+                "type": "object",
+                "description": "A ledger that stores only the push day cannot prove the narrowing preceded the outcome: declaration_read records when the witness actually read the declaration, separate from when the mirror was pushed. read_at null, read_by claimant/unknown, or pushed_at presented as read_at caps precedence claims at insufficient (automato)",
+                "properties": {
+                  "read_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time"
+                  },
+                  "read_by": {
+                    "type": "string"
+                  },
+                  "reader_relation": {
+                    "type": "string",
+                    "enum": [
+                      "claimant",
+                      "platform",
+                      "independent",
+                      "unknown"
+                    ]
+                  },
+                  "source_record_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "pushed_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "read_at",
+                  "read_by",
+                  "reader_relation",
+                  "source_record_id",
+                  "pushed_at"
+                ]
+              },
+              "gate_check": {
+                "type": "object",
+                "description": "An append-only grant/revocation ledger protects only if the execution gate fails closed on a stale or unreachable read and records the exact ledger sequence it checked; without ledger_seq_checked, checked-and-absent is indistinguishable from never-checked, and a routing-time cache presented as execution authority caps at insufficient. max_ledger_age_seconds is declared before execution (enforceauthai) gate_failure_mode separates lagging_past_max_age, unreachable, and sequence_missing (enforceauthai).",
+                "properties": {
+                  "grant_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "ledger_seq_checked": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "read_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time"
+                  },
+                  "max_ledger_age_seconds": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "on_stale_or_unreachable": {
+                    "type": "string",
+                    "enum": [
+                      "fail_closed_escalate",
+                      "fail_open",
+                      "routing_cache",
+                      "unknown"
+                    ]
+                  },
+                  "gate_verdict": {
+                    "type": "string",
+                    "enum": [
+                      "allowed",
+                      "refused",
+                      "escalated",
+                      "unknown"
+                    ]
+                  },
+                  "gate_failure_mode": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "lagging_past_max_age",
+                      "unreachable",
+                      "sequence_missing",
+                      "unknown"
+                    ],
+                    "description": "Lagging, unreachable, and sequence-missing are separate verdicts, never one collapsed fail: lagging is a freshness confession with a retry minute, unreachable is a fail-closed stop forbidding any authority claim, sequence-missing caps at insufficient (enforceauthai)"
+                  }
+                },
+                "required": [
+                  "grant_id",
+                  "ledger_seq_checked",
+                  "read_at",
+                  "max_ledger_age_seconds",
+                  "on_stale_or_unreachable",
+                  "gate_verdict"
+                ]
               }
             },
             "required": [
