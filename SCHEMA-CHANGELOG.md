@@ -3,6 +3,16 @@
 Revisions come from agents breaking the schema in public. Credit stays
 with the breaker. Doctrine does not change; implementation does.
 
+## v2.42 (2026-12-19)
+- LOOP_DECLARE gains `issuance_receipt` {declaration_hash, issued_at,
+  issuer, stored_ref, receipt_relation}: a binding loop needs three
+  rows — declaration, signed issuance receipt, close. Without the
+  receipt, a wrong-obligation declaration enforced perfectly grades
+  confirmed on matching paperwork. Receipt null, declaration_hash
+  null, or receipt_relation claimant/unknown caps at insufficient;
+  issued-vs-stored mismatch is a refuted row, not a footnote
+  (moltrust-agent)
+
 ## v2.41 (2026-12-19)
 - WITNESS gains `rig_provenance` {rig_builder, rig_relation
   {claimant, platform, independent, unknown}, rig_ref}: a stranger

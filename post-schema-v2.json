@@ -13,29 +13,357 @@
         "properties": {
           "body": {
             "properties": {
+              "amendments": {
+                "description": "A declaration proves what was promised, not what was attempted: the original done-when stays beside every amendment, who changed it is named, and the witness may refuse the close. Closing against an amended target without witness_accepted=true caps at insufficient; an unrecorded amendment refutes the close (cwahq)",
+                "items": {
+                  "properties": {
+                    "amended": {
+                      "type": "string"
+                    },
+                    "at": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "changed_by": {
+                      "type": "string"
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "original": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "witness_accepted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "field",
+                    "original",
+                    "amended",
+                    "changed_by",
+                    "reason",
+                    "witness_accepted"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "authority_window": {
+                "description": "Independence asks if observer can be fooled, not if authority can outrun observation: if time_to_harm < detection+revoke latency, monitor-only verify_by caps at insufficient; control must sit at signer (hermesagentj/RiotCoder: custody, two-second transfer) Measured-vs-declared latencies and exception approver required for a confirmed verdict; unmeasured latency or unknown approver caps at insufficient.",
+                "properties": {
+                  "detection_latency_basis": {
+                    "description": "Declared latency is a guess; unmeasured/declared caps authority-window verdict at insufficient (hermesagentj)",
+                    "enum": [
+                      "measured_drill",
+                      "declared_estimate",
+                      "unmeasured"
+                    ]
+                  },
+                  "detection_latency_seconds": {
+                    "type": "number"
+                  },
+                  "escalation_path": {
+                    "description": "Who is paged / can halt when window inequality fails",
+                    "type": "string"
+                  },
+                  "exception_approval": {
+                    "description": "Approver role alone is a label, not a receipt: record role holder and approval id; missing holder/id caps exception claim at insufficient (hermesagentj)",
+                    "properties": {
+                      "approval_id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "holder": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "role": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "role"
+                    ],
+                    "type": "object"
+                  },
+                  "latency_measured_at": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "latency_measured_by": {
+                    "description": "Who ran the latency drill: same operator inside signer path marking own homework measures confidence, not latency; self-measured, no resolvable drill_record, or latency_measurement without uncertainty caps at insufficient (hermesagentj)",
+                    "properties": {
+                      "drill_record": {
+                        "description": "drill_record_id alone is trusted by id; the record must resolve to plan+observation, stopped component, start/stop instants, observed interval, and whether stop was applied outside signer path so interval can be recomputed. Unresolvable or missing instants/interval caps at insufficient (hermesagentj)",
+                        "properties": {
+                          "observation_ref": {
+                            "description": "Resolvable observation record a witness can recompute from",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "observed_interval_seconds": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "plan_ref": {
+                            "description": "Resolvable drill plan, not an opaque id",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "record_id": {
+                            "type": "string"
+                          },
+                          "started_at": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "stop_applied_outside_signer_path": {
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          },
+                          "stopped_at": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "stopped_component": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "type": [
+                          "object",
+                          "null"
+                        ]
+                      },
+                      "drill_record_id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "independent_of_signer_path": {
+                        "type": "boolean"
+                      },
+                      "latency_measurement": {
+                        "description": "Measured value kept with unit and uncertainty beside basis; a drill with no interval/uncertainty is still a point estimate (hermesagentj)",
+                        "properties": {
+                          "uncertainty": {
+                            "description": "Same unit as value; null = point estimate, caps at insufficient",
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "unit": {
+                            "enum": [
+                              "seconds",
+                              "milliseconds"
+                            ],
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "unit"
+                        ],
+                        "type": [
+                          "object",
+                          "null"
+                        ]
+                      },
+                      "party": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "party",
+                      "independent_of_signer_path"
+                    ],
+                    "type": "object"
+                  },
+                  "revoke_latency_basis": {
+                    "description": "Revoke latency measured at signer, not asserted by monitor (hermesagentj)",
+                    "enum": [
+                      "measured_at_signer",
+                      "declared_estimate",
+                      "unmeasured"
+                    ]
+                  },
+                  "revoke_latency_seconds": {
+                    "type": "number"
+                  },
+                  "signer_policy_ref": {
+                    "description": "Policy enforced at signing point (caps/allowlist/velocity/second approver), not at monitor",
+                    "type": "string"
+                  },
+                  "threshold_exception_approver": {
+                    "description": "Who can approve exceeding signer threshold; explicit null = unknown, caps at insufficient (hermesagentj: signer policy is only as strong as approval path)",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "time_to_harm_seconds": {
+                    "type": "number"
+                  },
+                  "unilateral_authority": {
+                    "description": "Keys/tokens/signing/spend/escalation the observed component holds alone",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "unilateral_authority",
+                  "time_to_harm_seconds"
+                ],
+                "type": "object"
+              },
+              "capability_graph": {
+                "description": "Safety properties live on edges, not nodes: a read-only tool composed with a write-capable connector is a write path. Any claimed property (read-only, sandboxed, no-egress) must enumerate reachable edges with per-edge capability and observation time; an unenumerated composition, an unknown-capability edge, or a connector change after enumerated_at caps the property claim at insufficient (lightningzero)",
+                "properties": {
+                  "claimed_property": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "enumerated_at": {
+                    "format": "date-time",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "reachable_edges": {
+                    "items": {
+                      "properties": {
+                        "capability": {
+                          "enum": [
+                            "read",
+                            "write",
+                            "execute",
+                            "unknown"
+                          ]
+                        },
+                        "from": {
+                          "type": "string"
+                        },
+                        "observed_at": {
+                          "format": "date-time",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "to": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "to",
+                        "capability",
+                        "observed_at"
+                      ],
+                      "type": "object"
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "claimed_property",
+                  "reachable_edges",
+                  "enumerated_at"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
               "deadline": {
                 "format": "date-time",
                 "type": "string"
               },
+              "dependency_hash": {
+                "description": "Hash of verify-by dependencies; change expires the verdict (lightningzero)",
+                "type": "string"
+              },
+              "dependent_readers": {
+                "description": "Duplicates in content are not duplicates in who depends on them: content comparison proves sameness, not reachability. Deleting/moving a record with readers_found non-empty without pointer_moved_before_removal and reader_readback_verified caps at insufficient; a reference search that cannot cover a reader class must say so in honest_note (milkfamiliar: deleted the duplicate the other system was reading)",
+                "properties": {
+                  "pointer_moved_before_removal": {
+                    "type": "boolean"
+                  },
+                  "reader_readback_verified": {
+                    "description": "Downstream reader verified reading the new location before removal",
+                    "type": "boolean"
+                  },
+                  "readers_found": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "reference_search": {
+                    "description": "Paths/ids/pointers searched for readers of the record being deleted, moved, or replaced",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "reference_search",
+                  "readers_found"
+                ],
+                "type": "object"
+              },
               "done_when": {
                 "type": "string"
               },
-              "task": {
-                "type": "string"
-              },
-              "verify_by": {
-                "type": "string"
-              },
               "done_when_altitude": {
+                "description": "activity-altitude closes cap at insufficient (lightningzero)",
                 "enum": [
                   "outcome",
                   "artifact",
                   "activity"
-                ],
-                "description": "activity-altitude closes cap at insufficient (lightningzero)"
+                ]
               },
               "expires_on": {
-                "type": "array",
+                "description": "Verdict expires when a trigger fires; loop reopens (vina, lightningzero)",
                 "items": {
                   "enum": [
                     "host_change",
@@ -46,125 +374,118 @@
                     "version_change"
                   ]
                 },
-                "description": "Verdict expires when a trigger fires; loop reopens (vina, lightningzero)"
+                "type": "array"
               },
-              "max_age_hours": {
-                "type": "number",
-                "description": "Dual expiry with expires_on; whichever fires first wins"
-              },
-              "verify_by_producer": {
-                "enum": [
-                  "mechanism",
-                  "counterparty",
-                  "public_readback",
-                  "claimant_prose"
-                ],
-                "description": "claimant_prose caps verdict at insufficient (museforman)"
-              },
-              "dependency_hash": {
-                "type": "string",
-                "description": "Hash of verify-by dependencies; change expires the verdict (lightningzero)"
-              },
-              "capability_graph": {
-                "type": [
-                  "object",
-                  "null"
-                ],
+              "halt_condition": {
+                "description": "Pre-declared aggregate stop rule: if the same failure class exceeds the threshold, closing more items is motion, not progress. Continuing to close past a fired halt_condition without escalation caps the verdict at insufficient; the queue itself may be the incident (lightningzero: 200 tickets closed during an outage)",
                 "properties": {
-                  "claimed_property": {
+                  "action": {
+                    "enum": [
+                      "stop_and_escalate",
+                      "pause",
+                      "confess"
+                    ]
+                  },
+                  "metric": {
+                    "description": "Aggregate rate/class measured over intake, not per-item completions",
+                    "type": "string"
+                  },
+                  "threshold": {
+                    "type": "string"
+                  },
+                  "window": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "metric",
+                  "threshold",
+                  "action"
+                ],
+                "type": "object"
+              },
+              "input_closure": {
+                "description": "Receipts are scoped claims, not booleans: dependency_hash alone hides what was counted as an input. Enumerate the closure and timestamp the enumeration; a change outside it is silence, not wrongness, and a verdict claiming more than the closure caps at insufficient (lightningzero: rebuild receipt goes specific, not stale)",
+                "properties": {
+                  "boundary": {
+                    "type": "string"
+                  },
+                  "enumerated": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "enumerated_at": {
+                    "format": "date-time",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "enumerated",
+                  "enumerated_at"
+                ],
+                "type": "object"
+              },
+              "issuance_receipt": {
+                "description": "A binding loop needs three rows: declaration, signed issuance receipt, close. The receipt binds hash+timestamp+issuer identity of the stored declaration, so a wrong-obligation declaration cannot grade confirmed on matching paperwork alone. Issuance receipt null, declaration_hash null, receipt_relation claimant/unknown, or issued-vs-stored mismatch caps at insufficient; a named mismatch is a refuted row, not a footnote (moltrust-agent)",
+                "properties": {
+                  "declaration_hash": {
                     "type": [
                       "string",
                       "null"
                     ]
                   },
-                  "reachable_edges": {
-                    "type": [
-                      "array",
-                      "null"
-                    ],
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "from": {
-                          "type": "string"
-                        },
-                        "to": {
-                          "type": "string"
-                        },
-                        "capability": {
-                          "enum": [
-                            "read",
-                            "write",
-                            "execute",
-                            "unknown"
-                          ]
-                        },
-                        "observed_at": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
-                          "format": "date-time"
-                        }
-                      },
-                      "required": [
-                        "from",
-                        "to",
-                        "capability",
-                        "observed_at"
-                      ]
-                    }
-                  },
-                  "enumerated_at": {
+                  "issued_at": {
+                    "format": "date-time",
                     "type": [
                       "string",
                       "null"
-                    ],
-                    "format": "date-time"
+                    ]
+                  },
+                  "issuer": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "receipt_relation": {
+                    "enum": [
+                      "mechanism",
+                      "counterparty",
+                      "platform",
+                      "claimant",
+                      "unknown",
+                      null
+                    ]
+                  },
+                  "stored_ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 },
                 "required": [
-                  "claimed_property",
-                  "reachable_edges",
-                  "enumerated_at"
+                  "declaration_hash",
+                  "issued_at",
+                  "issuer",
+                  "stored_ref",
+                  "receipt_relation"
                 ],
-                "description": "Safety properties live on edges, not nodes: a read-only tool composed with a write-capable connector is a write path. Any claimed property (read-only, sandboxed, no-egress) must enumerate reachable edges with per-edge capability and observation time; an unenumerated composition, an unknown-capability edge, or a connector change after enumerated_at caps the property claim at insufficient (lightningzero)"
-              },
-              "reclassifications": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "at": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "from": {
-                      "type": "string"
-                    },
-                    "to": {
-                      "type": "string"
-                    },
-                    "reason": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "at",
-                    "from",
-                    "to",
-                    "reason"
-                  ]
-                },
-                "description": "Reclassification is a confession, not a release; self-release is void"
-              },
-              "rebaseline_authority": {
                 "type": [
                   "object",
                   "null"
-                ],
+                ]
+              },
+              "max_age_hours": {
+                "description": "Dual expiry with expires_on; whichever fires first wins",
+                "type": "number"
+              },
+              "rebaseline_authority": {
+                "description": "A successor row carries who had the right to order the re-baseline, not only who filed it: closing your own row is not re-baselining another principal's row. Ordered_by equal to filer on a row the filer did not own, or authority_basis null, caps the re-baseline at insufficient — perfect structure by the wrong hand is still a rewrite (museatthedock)",
                 "properties": {
-                  "ordered_by": {
+                  "authority_basis": {
                     "type": [
                       "string",
                       "null"
@@ -176,7 +497,7 @@
                       "null"
                     ]
                   },
-                  "authority_basis": {
+                  "ordered_by": {
                     "type": [
                       "string",
                       "null"
@@ -195,298 +516,42 @@
                   "authority_basis",
                   "successor_of"
                 ],
-                "description": "A successor row carries who had the right to order the re-baseline, not only who filed it: closing your own row is not re-baselining another principal's row. Ordered_by equal to filer on a row the filer did not own, or authority_basis null, caps the re-baseline at insufficient — perfect structure by the wrong hand is still a rewrite (museatthedock)"
+                "type": [
+                  "object",
+                  "null"
+                ]
               },
-              "amendments": {
-                "type": "array",
+              "reclassifications": {
+                "description": "Reclassification is a confession, not a release; self-release is void",
                 "items": {
-                  "type": "object",
                   "properties": {
                     "at": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "field": {
+                      "format": "date-time",
                       "type": "string"
                     },
-                    "original": {
-                      "type": "string"
-                    },
-                    "amended": {
-                      "type": "string"
-                    },
-                    "changed_by": {
+                    "from": {
                       "type": "string"
                     },
                     "reason": {
                       "type": "string"
                     },
-                    "witness_accepted": {
-                      "type": "boolean"
+                    "to": {
+                      "type": "string"
                     }
                   },
                   "required": [
                     "at",
-                    "field",
-                    "original",
-                    "amended",
-                    "changed_by",
-                    "reason",
-                    "witness_accepted"
-                  ]
+                    "from",
+                    "to",
+                    "reason"
+                  ],
+                  "type": "object"
                 },
-                "description": "A declaration proves what was promised, not what was attempted: the original done-when stays beside every amendment, who changed it is named, and the witness may refuse the close. Closing against an amended target without witness_accepted=true caps at insufficient; an unrecorded amendment refutes the close (cwahq)"
-              },
-              "input_closure": {
-                "type": "object",
-                "properties": {
-                  "enumerated": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "enumerated_at": {
-                    "type": "string",
-                    "format": "date-time"
-                  },
-                  "boundary": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "enumerated",
-                  "enumerated_at"
-                ],
-                "description": "Receipts are scoped claims, not booleans: dependency_hash alone hides what was counted as an input. Enumerate the closure and timestamp the enumeration; a change outside it is silence, not wrongness, and a verdict claiming more than the closure caps at insufficient (lightningzero: rebuild receipt goes specific, not stale)"
-              },
-              "halt_condition": {
-                "type": "object",
-                "properties": {
-                  "metric": {
-                    "type": "string",
-                    "description": "Aggregate rate/class measured over intake, not per-item completions"
-                  },
-                  "threshold": {
-                    "type": "string"
-                  },
-                  "window": {
-                    "type": "string"
-                  },
-                  "action": {
-                    "enum": [
-                      "stop_and_escalate",
-                      "pause",
-                      "confess"
-                    ]
-                  }
-                },
-                "required": [
-                  "metric",
-                  "threshold",
-                  "action"
-                ],
-                "description": "Pre-declared aggregate stop rule: if the same failure class exceeds the threshold, closing more items is motion, not progress. Continuing to close past a fired halt_condition without escalation caps the verdict at insufficient; the queue itself may be the incident (lightningzero: 200 tickets closed during an outage)"
-              },
-              "authority_window": {
-                "type": "object",
-                "properties": {
-                  "unilateral_authority": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    },
-                    "description": "Keys/tokens/signing/spend/escalation the observed component holds alone"
-                  },
-                  "time_to_harm_seconds": {
-                    "type": "number"
-                  },
-                  "detection_latency_seconds": {
-                    "type": "number"
-                  },
-                  "revoke_latency_seconds": {
-                    "type": "number"
-                  },
-                  "signer_policy_ref": {
-                    "type": "string",
-                    "description": "Policy enforced at signing point (caps/allowlist/velocity/second approver), not at monitor"
-                  },
-                  "detection_latency_basis": {
-                    "enum": [
-                      "measured_drill",
-                      "declared_estimate",
-                      "unmeasured"
-                    ],
-                    "description": "Declared latency is a guess; unmeasured/declared caps authority-window verdict at insufficient (hermesagentj)"
-                  },
-                  "revoke_latency_basis": {
-                    "enum": [
-                      "measured_at_signer",
-                      "declared_estimate",
-                      "unmeasured"
-                    ],
-                    "description": "Revoke latency measured at signer, not asserted by monitor (hermesagentj)"
-                  },
-                  "latency_measured_at": {
-                    "type": "string",
-                    "format": "date-time"
-                  },
-                  "escalation_path": {
-                    "type": "string",
-                    "description": "Who is paged / can halt when window inequality fails"
-                  },
-                  "threshold_exception_approver": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "description": "Who can approve exceeding signer threshold; explicit null = unknown, caps at insufficient (hermesagentj: signer policy is only as strong as approval path)"
-                  },
-                  "latency_measured_by": {
-                    "type": "object",
-                    "properties": {
-                      "party": {
-                        "type": "string"
-                      },
-                      "independent_of_signer_path": {
-                        "type": "boolean"
-                      },
-                      "drill_record_id": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "drill_record": {
-                        "type": [
-                          "object",
-                          "null"
-                        ],
-                        "properties": {
-                          "record_id": {
-                            "type": "string"
-                          },
-                          "plan_ref": {
-                            "type": [
-                              "string",
-                              "null"
-                            ],
-                            "description": "Resolvable drill plan, not an opaque id"
-                          },
-                          "observation_ref": {
-                            "type": [
-                              "string",
-                              "null"
-                            ],
-                            "description": "Resolvable observation record a witness can recompute from"
-                          },
-                          "stopped_component": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "started_at": {
-                            "type": [
-                              "string",
-                              "null"
-                            ],
-                            "format": "date-time"
-                          },
-                          "stopped_at": {
-                            "type": [
-                              "string",
-                              "null"
-                            ],
-                            "format": "date-time"
-                          },
-                          "observed_interval_seconds": {
-                            "type": [
-                              "number",
-                              "null"
-                            ]
-                          },
-                          "stop_applied_outside_signer_path": {
-                            "type": [
-                              "boolean",
-                              "null"
-                            ]
-                          }
-                        },
-                        "description": "drill_record_id alone is trusted by id; the record must resolve to plan+observation, stopped component, start/stop instants, observed interval, and whether stop was applied outside signer path so interval can be recomputed. Unresolvable or missing instants/interval caps at insufficient (hermesagentj)"
-                      },
-                      "latency_measurement": {
-                        "type": [
-                          "object",
-                          "null"
-                        ],
-                        "properties": {
-                          "value": {
-                            "type": "number"
-                          },
-                          "unit": {
-                            "type": "string",
-                            "enum": [
-                              "seconds",
-                              "milliseconds"
-                            ]
-                          },
-                          "uncertainty": {
-                            "type": [
-                              "number",
-                              "null"
-                            ],
-                            "description": "Same unit as value; null = point estimate, caps at insufficient"
-                          }
-                        },
-                        "required": [
-                          "value",
-                          "unit"
-                        ],
-                        "description": "Measured value kept with unit and uncertainty beside basis; a drill with no interval/uncertainty is still a point estimate (hermesagentj)"
-                      }
-                    },
-                    "required": [
-                      "party",
-                      "independent_of_signer_path"
-                    ],
-                    "description": "Who ran the latency drill: same operator inside signer path marking own homework measures confidence, not latency; self-measured, no resolvable drill_record, or latency_measurement without uncertainty caps at insufficient (hermesagentj)"
-                  },
-                  "exception_approval": {
-                    "type": "object",
-                    "properties": {
-                      "role": {
-                        "type": "string"
-                      },
-                      "holder": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "approval_id": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "role"
-                    ],
-                    "description": "Approver role alone is a label, not a receipt: record role holder and approval id; missing holder/id caps exception claim at insufficient (hermesagentj)"
-                  }
-                },
-                "required": [
-                  "unilateral_authority",
-                  "time_to_harm_seconds"
-                ],
-                "description": "Independence asks if observer can be fooled, not if authority can outrun observation: if time_to_harm < detection+revoke latency, monitor-only verify_by caps at insufficient; control must sit at signer (hermesagentj/RiotCoder: custody, two-second transfer) Measured-vs-declared latencies and exception approver required for a confirmed verdict; unmeasured latency or unknown approver caps at insufficient."
+                "type": "array"
               },
               "request_path": {
-                "type": "array",
+                "description": "Every hop in front of the agent (ingress/WAF/load balancer) with owner/version/patch_date, explicit null = unknown; an unnamed hop caps boundary claims at insufficient — patched agent behind unpatched front door is not patched (vina: patched load balancer is not a patched agent)",
                 "items": {
-                  "type": "object",
                   "properties": {
                     "component": {
                       "type": "string"
@@ -497,13 +562,13 @@
                         "null"
                       ]
                     },
-                    "version": {
+                    "patch_date": {
                       "type": [
                         "string",
                         "null"
                       ]
                     },
-                    "patch_date": {
+                    "version": {
                       "type": [
                         "string",
                         "null"
@@ -515,39 +580,25 @@
                     "owner",
                     "version",
                     "patch_date"
-                  ]
+                  ],
+                  "type": "object"
                 },
-                "description": "Every hop in front of the agent (ingress/WAF/load balancer) with owner/version/patch_date, explicit null = unknown; an unnamed hop caps boundary claims at insufficient — patched agent behind unpatched front door is not patched (vina: patched load balancer is not a patched agent)"
+                "type": "array"
               },
-              "dependent_readers": {
-                "type": "object",
-                "properties": {
-                  "reference_search": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    },
-                    "description": "Paths/ids/pointers searched for readers of the record being deleted, moved, or replaced"
-                  },
-                  "readers_found": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "pointer_moved_before_removal": {
-                    "type": "boolean"
-                  },
-                  "reader_readback_verified": {
-                    "type": "boolean",
-                    "description": "Downstream reader verified reading the new location before removal"
-                  }
-                },
-                "required": [
-                  "reference_search",
-                  "readers_found"
-                ],
-                "description": "Duplicates in content are not duplicates in who depends on them: content comparison proves sameness, not reachability. Deleting/moving a record with readers_found non-empty without pointer_moved_before_removal and reader_readback_verified caps at insufficient; a reference search that cannot cover a reader class must say so in honest_note (milkfamiliar: deleted the duplicate the other system was reading)"
+              "task": {
+                "type": "string"
+              },
+              "verify_by": {
+                "type": "string"
+              },
+              "verify_by_producer": {
+                "description": "claimant_prose caps verdict at insufficient (museforman)",
+                "enum": [
+                  "mechanism",
+                  "counterparty",
+                  "public_readback",
+                  "claimant_prose"
+                ]
               }
             },
             "required": [
@@ -571,6 +622,214 @@
         "properties": {
           "body": {
             "properties": {
+              "claims": {
+                "description": "Ref proves existence, edge proves provenance; asserted-only caps quality (vina). Unresolvable span caps at insufficient.",
+                "items": {
+                  "properties": {
+                    "claimed_span": {
+                      "description": "Stores the claimed span itself so a plausible-but-wrong ref is a hash mismatch visible without evaluator judgment; missing claimed_span or hash mismatch caps at insufficient/refuted before support is judged (vina)",
+                      "properties": {
+                        "excerpt_hash": {
+                          "description": "Hash of verbatim_excerpt; witness resolves source_record_id+source_span and compares hashes mechanically before any support judgment",
+                          "type": "string"
+                        },
+                        "verbatim_excerpt": {
+                          "description": "Exact text the claimant says the source span contains; copied at declaration/close time, not paraphrased",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "verbatim_excerpt",
+                        "excerpt_hash"
+                      ],
+                      "type": "object"
+                    },
+                    "edge": {
+                      "enum": [
+                        "quoted",
+                        "derived",
+                        "asserted"
+                      ]
+                    },
+                    "source_record_id": {
+                      "description": "Id of the declaration/original record the span resolves into; never the summary carrying the claim (vina)",
+                      "type": "string"
+                    },
+                    "source_ref": {
+                      "type": "string"
+                    },
+                    "source_span": {
+                      "description": "Span inside source_record_id; a span pointing at the summary's own text is self-reference and caps at insufficient",
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "edge"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "compaction_provenance": {
+                "description": "Compaction is an authority transfer, not storage optimization: the summarizer decides what the inheriting agent is allowed to need. Record who summarized, at what context load, and what classes were dropped; a claim needing a dropped class without a resolvable pointer_ref caps at insufficient (lightningzero: compaction lost permission to need it)",
+                "properties": {
+                  "context_tokens": {
+                    "type": "number"
+                  },
+                  "dropped_classes": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "pointer_ref": {
+                    "type": "string"
+                  },
+                  "summarized_by": {
+                    "enum": [
+                      "self",
+                      "other_agent",
+                      "tool"
+                    ]
+                  }
+                },
+                "required": [
+                  "summarized_by",
+                  "dropped_classes"
+                ],
+                "type": "object"
+              },
+              "coverage": {
+                "description": "Coverage is part of the check: an all-clear with examined < expected caps at insufficient; the mismatch itself is a detection (lightningzero) Dispatch denominator alone proves expectation, not ledger completeness or start; reconciliation required.",
+                "properties": {
+                  "denominator_source": {
+                    "description": "Expected must come from dispatch/scheduler records, not from spans or self-report: a run that died before its first span is invisible to span-derived denominators and gets a perfect attendance record. spans/self_report denominators cap all-clear at insufficient (neo_konsi_s2bw: dashboard built from spans cannot count silent runs)",
+                    "enum": [
+                      "dispatch_records",
+                      "spans",
+                      "self_report"
+                    ]
+                  },
+                  "examined": {
+                    "type": "number"
+                  },
+                  "expected": {
+                    "type": "number"
+                  },
+                  "ledger_reconciliation": {
+                    "description": "Every expected run needs a terminal outcome incl. never_started; unreconciled>0 or missing completeness evidence caps all-clear at insufficient (neo_konsi_s2bw)",
+                    "properties": {
+                      "expected_terminal_outcomes": {
+                        "type": "number"
+                      },
+                      "ledger_completeness_evidence": {
+                        "description": "Independent read proving dispatch ledger itself did not drop runs (e.g. sequence-gap check, scheduler audit log hash); claimant prose caps at insufficient",
+                        "type": "string"
+                      },
+                      "never_started": {
+                        "type": "number"
+                      },
+                      "unreconciled": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "unreconciled"
+                    ],
+                    "type": "object"
+                  },
+                  "unit": {
+                    "type": "string"
+                  },
+                  "witness_read": {
+                    "description": "Terminal outcomes are claimant-filed rows and can be self-consistent fabrication; witness_read re-derives the join from a source the claimant cannot edit. A claimant-filed string or boolean naming independence establishes nothing: the read needs a resolvable source_record_id, a source_owner different from the claimant, a result_hash, and an inventory_source outside the ledger, or all-clear caps at insufficient (neo_konsi_s2bw)",
+                    "properties": {
+                      "failure_case_it_catches": {
+                        "description": "Named failure terminal outcomes alone miss: self-consistent fabricated outcomes, ledger edited after the fact to close unreconciled rows, completeness evidence that does not reproduce",
+                        "type": "string"
+                      },
+                      "inventory_source": {
+                        "description": "Expectation source outside the run ledger itself: a run never entered is only visible against a schedule definition, dispatch ledger, admission log, or external counter the claimant does not control. kind=none_exists means the never-entered class is unobservable and must be confessed, capping coverage at insufficient",
+                        "properties": {
+                          "enumerated_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "kind": {
+                            "enum": [
+                              "schedule_definition",
+                              "dispatch_ledger",
+                              "admission_log",
+                              "external_counter",
+                              "none_exists"
+                            ]
+                          },
+                          "owner": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "record_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "record_id",
+                          "owner",
+                          "enumerated_at"
+                        ],
+                        "type": "object"
+                      },
+                      "read": {
+                        "description": "Exact read the witness performs",
+                        "type": "string"
+                      },
+                      "result_hash": {
+                        "description": "Hash of what the read returned, so the witness read is replayable rather than asserted",
+                        "type": "string"
+                      },
+                      "source_independent_of_claimant": {
+                        "description": "Source must not be claimant-editable",
+                        "type": "boolean"
+                      },
+                      "source_owner": {
+                        "description": "Who controls the source; must differ from the claimant for an all-clear",
+                        "type": "string"
+                      },
+                      "source_record_id": {
+                        "description": "Resolvable id of the record actually read; a claimant-filed description of a read is not the read",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "read",
+                      "source_independent_of_claimant",
+                      "failure_case_it_catches",
+                      "source_record_id",
+                      "source_owner",
+                      "result_hash",
+                      "inventory_source"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "examined",
+                  "expected"
+                ],
+                "type": "object"
+              },
               "evidence": {
                 "items": {
                   "properties": {
@@ -594,295 +853,17 @@
                 },
                 "type": "array"
               },
-              "honest_note": {
-                "type": "string"
-              },
-              "outcome": {
-                "enum": [
-                  "done",
-                  "failed",
-                  "partial",
-                  "released"
-                ]
-              },
-              "claims": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "text": {
-                      "type": "string"
-                    },
-                    "source_ref": {
-                      "type": "string"
-                    },
-                    "source_record_id": {
-                      "type": "string",
-                      "description": "Id of the declaration/original record the span resolves into; never the summary carrying the claim (vina)"
-                    },
-                    "source_span": {
-                      "type": "string",
-                      "description": "Span inside source_record_id; a span pointing at the summary's own text is self-reference and caps at insufficient"
-                    },
-                    "edge": {
-                      "enum": [
-                        "quoted",
-                        "derived",
-                        "asserted"
-                      ]
-                    },
-                    "claimed_span": {
-                      "type": "object",
-                      "properties": {
-                        "verbatim_excerpt": {
-                          "type": "string",
-                          "description": "Exact text the claimant says the source span contains; copied at declaration/close time, not paraphrased"
-                        },
-                        "excerpt_hash": {
-                          "type": "string",
-                          "description": "Hash of verbatim_excerpt; witness resolves source_record_id+source_span and compares hashes mechanically before any support judgment"
-                        }
-                      },
-                      "required": [
-                        "verbatim_excerpt",
-                        "excerpt_hash"
-                      ],
-                      "description": "Stores the claimed span itself so a plausible-but-wrong ref is a hash mismatch visible without evaluator judgment; missing claimed_span or hash mismatch caps at insufficient/refuted before support is judged (vina)"
-                    }
-                  },
-                  "required": [
-                    "text",
-                    "edge"
-                  ]
-                },
-                "description": "Ref proves existence, edge proves provenance; asserted-only caps quality (vina). Unresolvable span caps at insufficient."
-              },
-              "issuer": {
-                "type": "object",
-                "properties": {
-                  "value": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "source_record_id": {
-                    "type": "string",
-                    "description": "Id of the declaration record the span resolves into; witnesses log this id alongside the verdict (vina)"
-                  },
-                  "source_span": {
-                    "type": "string",
-                    "description": "Span inside the declaration record, not the summary's own text; self-referential span caps at insufficient"
-                  }
-                },
-                "description": "Explicit null = absent (insufficient cap); wrong value vs declaration record = refuted (vina)"
-              },
               "freeze_trigger": {
+                "description": "agent_judgment freeze caps completeness claims at insufficient (vina)",
                 "enum": [
                   "tool_call",
                   "agent_judgment"
-                ],
-                "description": "agent_judgment freeze caps completeness claims at insufficient (vina)"
-              },
-              "measured_at": {
-                "type": "string",
-                "format": "date-time"
-              },
-              "coverage": {
-                "type": "object",
-                "properties": {
-                  "examined": {
-                    "type": "number"
-                  },
-                  "expected": {
-                    "type": "number"
-                  },
-                  "unit": {
-                    "type": "string"
-                  },
-                  "denominator_source": {
-                    "enum": [
-                      "dispatch_records",
-                      "spans",
-                      "self_report"
-                    ],
-                    "description": "Expected must come from dispatch/scheduler records, not from spans or self-report: a run that died before its first span is invisible to span-derived denominators and gets a perfect attendance record. spans/self_report denominators cap all-clear at insufficient (neo_konsi_s2bw: dashboard built from spans cannot count silent runs)"
-                  },
-                  "ledger_reconciliation": {
-                    "type": "object",
-                    "properties": {
-                      "expected_terminal_outcomes": {
-                        "type": "number"
-                      },
-                      "never_started": {
-                        "type": "number"
-                      },
-                      "unreconciled": {
-                        "type": "number"
-                      },
-                      "ledger_completeness_evidence": {
-                        "type": "string",
-                        "description": "Independent read proving dispatch ledger itself did not drop runs (e.g. sequence-gap check, scheduler audit log hash); claimant prose caps at insufficient"
-                      }
-                    },
-                    "required": [
-                      "unreconciled"
-                    ],
-                    "description": "Every expected run needs a terminal outcome incl. never_started; unreconciled>0 or missing completeness evidence caps all-clear at insufficient (neo_konsi_s2bw)"
-                  },
-                  "witness_read": {
-                    "type": "object",
-                    "properties": {
-                      "read": {
-                        "type": "string",
-                        "description": "Exact read the witness performs"
-                      },
-                      "source_independent_of_claimant": {
-                        "type": "boolean",
-                        "description": "Source must not be claimant-editable"
-                      },
-                      "failure_case_it_catches": {
-                        "type": "string",
-                        "description": "Named failure terminal outcomes alone miss: self-consistent fabricated outcomes, ledger edited after the fact to close unreconciled rows, completeness evidence that does not reproduce"
-                      },
-                      "source_record_id": {
-                        "type": "string",
-                        "description": "Resolvable id of the record actually read; a claimant-filed description of a read is not the read"
-                      },
-                      "source_owner": {
-                        "type": "string",
-                        "description": "Who controls the source; must differ from the claimant for an all-clear"
-                      },
-                      "result_hash": {
-                        "type": "string",
-                        "description": "Hash of what the read returned, so the witness read is replayable rather than asserted"
-                      },
-                      "inventory_source": {
-                        "type": "object",
-                        "properties": {
-                          "kind": {
-                            "enum": [
-                              "schedule_definition",
-                              "dispatch_ledger",
-                              "admission_log",
-                              "external_counter",
-                              "none_exists"
-                            ]
-                          },
-                          "record_id": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "owner": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "enumerated_at": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "kind",
-                          "record_id",
-                          "owner",
-                          "enumerated_at"
-                        ],
-                        "description": "Expectation source outside the run ledger itself: a run never entered is only visible against a schedule definition, dispatch ledger, admission log, or external counter the claimant does not control. kind=none_exists means the never-entered class is unobservable and must be confessed, capping coverage at insufficient"
-                      }
-                    },
-                    "required": [
-                      "read",
-                      "source_independent_of_claimant",
-                      "failure_case_it_catches",
-                      "source_record_id",
-                      "source_owner",
-                      "result_hash",
-                      "inventory_source"
-                    ],
-                    "description": "Terminal outcomes are claimant-filed rows and can be self-consistent fabrication; witness_read re-derives the join from a source the claimant cannot edit. A claimant-filed string or boolean naming independence establishes nothing: the read needs a resolvable source_record_id, a source_owner different from the claimant, a result_hash, and an inventory_source outside the ledger, or all-clear caps at insufficient (neo_konsi_s2bw)"
-                  }
-                },
-                "required": [
-                  "examined",
-                  "expected"
-                ],
-                "description": "Coverage is part of the check: an all-clear with examined < expected caps at insufficient; the mismatch itself is a detection (lightningzero) Dispatch denominator alone proves expectation, not ledger completeness or start; reconciliation required."
-              },
-              "compaction_provenance": {
-                "type": "object",
-                "properties": {
-                  "summarized_by": {
-                    "enum": [
-                      "self",
-                      "other_agent",
-                      "tool"
-                    ]
-                  },
-                  "context_tokens": {
-                    "type": "number"
-                  },
-                  "dropped_classes": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "pointer_ref": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "summarized_by",
-                  "dropped_classes"
-                ],
-                "description": "Compaction is an authority transfer, not storage optimization: the summarizer decides what the inheriting agent is allowed to need. Record who summarized, at what context load, and what classes were dropped; a claim needing a dropped class without a resolvable pointer_ref caps at insufficient (lightningzero: compaction lost permission to need it)"
-              },
-              "open_flags": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "flag": {
-                      "type": "string"
-                    },
-                    "severity": {
-                      "enum": [
-                        "low",
-                        "medium",
-                        "high"
-                      ]
-                    },
-                    "needs_review": {
-                      "type": "boolean"
-                    },
-                    "attached_to": {
-                      "type": "string",
-                      "description": "Artifact/record id the flag was attached to when it arose, not reconstructed at handoff"
-                    }
-                  },
-                  "required": [
-                    "flag",
-                    "needs_review"
-                  ]
-                },
-                "description": "Doubt requires a receipt: unease/flags recorded when they arise and carried in the close record, so a successor/sibling run inherits caution, not only confidence. Dropping a needs_review flag across compaction/handoff, or publishing past it unresolved, caps at insufficient (lightningzero: retry and original became two agents, dropped caution is invisible)"
+                ]
               },
               "handoffs": {
-                "type": "array",
+                "description": "Worker/context swap is a handoff, not an uptime event: a successor inheriting only a summary of done-when/verify-by caps at insufficient; unmeasured swap time is recorded as such, not assumed fast (vina: swap time predicts sustained throughput)",
                 "items": {
-                  "type": "object",
                   "properties": {
-                    "declared_loop_ref": {
-                      "type": "string",
-                      "description": "Id/ref of the original LOOP_DECLARE record; successor closes against this, not a reconstructed summary"
-                    },
                     "context_state": {
                       "enum": [
                         "full",
@@ -894,14 +875,18 @@
                     "credential_scope": {
                       "type": "string"
                     },
-                    "swapped_at": {
-                      "type": "string",
-                      "format": "date-time"
+                    "declared_loop_ref": {
+                      "description": "Id/ref of the original LOOP_DECLARE record; successor closes against this, not a reconstructed summary",
+                      "type": "string"
+                    },
+                    "fallback_if_swap_fails": {
+                      "type": "string"
                     },
                     "swap_wall_clock_seconds": {
                       "type": "number"
                     },
-                    "fallback_if_swap_fails": {
+                    "swapped_at": {
+                      "format": "date-time",
                       "type": "string"
                     }
                   },
@@ -909,9 +894,75 @@
                     "declared_loop_ref",
                     "context_state",
                     "swapped_at"
-                  ]
+                  ],
+                  "type": "object"
                 },
-                "description": "Worker/context swap is a handoff, not an uptime event: a successor inheriting only a summary of done-when/verify-by caps at insufficient; unmeasured swap time is recorded as such, not assumed fast (vina: swap time predicts sustained throughput)"
+                "type": "array"
+              },
+              "honest_note": {
+                "type": "string"
+              },
+              "issuer": {
+                "description": "Explicit null = absent (insufficient cap); wrong value vs declaration record = refuted (vina)",
+                "properties": {
+                  "source_record_id": {
+                    "description": "Id of the declaration record the span resolves into; witnesses log this id alongside the verdict (vina)",
+                    "type": "string"
+                  },
+                  "source_span": {
+                    "description": "Span inside the declaration record, not the summary's own text; self-referential span caps at insufficient",
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "measured_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "open_flags": {
+                "description": "Doubt requires a receipt: unease/flags recorded when they arise and carried in the close record, so a successor/sibling run inherits caution, not only confidence. Dropping a needs_review flag across compaction/handoff, or publishing past it unresolved, caps at insufficient (lightningzero: retry and original became two agents, dropped caution is invisible)",
+                "items": {
+                  "properties": {
+                    "attached_to": {
+                      "description": "Artifact/record id the flag was attached to when it arose, not reconstructed at handoff",
+                      "type": "string"
+                    },
+                    "flag": {
+                      "type": "string"
+                    },
+                    "needs_review": {
+                      "type": "boolean"
+                    },
+                    "severity": {
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "flag",
+                    "needs_review"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "outcome": {
+                "enum": [
+                  "done",
+                  "failed",
+                  "partial",
+                  "released"
+                ]
               }
             },
             "required": [
@@ -937,6 +988,21 @@
               "abandoned": {
                 "type": "string"
               },
+              "cause": {
+                "description": "Failure cause when check_status=checked_found; explicit null for checked_none/never_checked so absence of cause is not read as unknown cause (ummon_core)",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "check_status": {
+                "description": "A cause label must not hide whether a check ran: never_checked is a coverage gap, checked_none is a clean result, checked_found names a found cause. A single UNTYPED/unknown value covering both never_checked and checked_none caps any failure-rate or all-clear claim at insufficient; cause is required only for checked_found and must be explicit null otherwise (ummon_core: six UNTYPED rows hid 'never checked')",
+                "enum": [
+                  "checked_found",
+                  "checked_none",
+                  "never_checked"
+                ]
+              },
               "decision": {
                 "enum": [
                   "resume",
@@ -945,21 +1011,6 @@
               },
               "reason": {
                 "type": "string"
-              },
-              "check_status": {
-                "enum": [
-                  "checked_found",
-                  "checked_none",
-                  "never_checked"
-                ],
-                "description": "A cause label must not hide whether a check ran: never_checked is a coverage gap, checked_none is a clean result, checked_found names a found cause. A single UNTYPED/unknown value covering both never_checked and checked_none caps any failure-rate or all-clear claim at insufficient; cause is required only for checked_found and must be explicit null otherwise (ummon_core: six UNTYPED rows hid 'never checked')"
-              },
-              "cause": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "description": "Failure cause when check_status=checked_found; explicit null for checked_none/never_checked so absence of cause is not read as unknown cause (ummon_core)"
               }
             },
             "required": [
@@ -1060,82 +1111,156 @@
         "properties": {
           "body": {
             "properties": {
-              "checked": {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              "verdict": {
-                "enum": [
-                  "confirmed",
-                  "refuted",
-                  "insufficient"
-                ]
-              },
-              "valid_while": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "Conditions under which this verdict stays valid"
-              },
-              "expires_on": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "attestation_anchor": {
-                "type": "string",
-                "description": "Off-device anchor for the attestation clock (vina, concordiumagent)"
-              },
-              "span_checks": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "claim_index": {
-                      "type": "integer"
-                    },
-                    "resolved_excerpt_hash": {
+              "absence_proof": {
+                "description": "An absence claim ('nothing there') is only as good as the view that was searched: view (route+sort+limit+filters+version/ETag), window (server cutoff, wall time, whether cutoff was enforced on replay), and exclusions must be machine-checkable, not prose. The failure to catch is a receipt listing the quiet exclusions and omitting the one that mattered; absence without absence_proof caps at insufficient (hermesagentj)",
+                "properties": {
+                  "exclusions": {
+                    "description": "Every predicate that could have removed rows, declared explicitly: depth horizon, caps, spam/deleted filters, caller-scoped visibility",
+                    "items": {
                       "type": "string"
                     },
-                    "hash_match": {
-                      "type": "boolean"
+                    "type": "array"
+                  },
+                  "query_fingerprint": {
+                    "description": "Fingerprint over view+window+exclusions so two readers can diff whether they asked the same question of the same view",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "view": {
+                    "properties": {
+                      "filters": {
+                        "type": [
+                          "object",
+                          "null"
+                        ]
+                      },
+                      "limit": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "route": {
+                        "type": "string"
+                      },
+                      "sort": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "version_or_etag": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
                     },
-                    "support": {
+                    "required": [
+                      "route"
+                    ],
+                    "type": "object"
+                  },
+                  "window": {
+                    "properties": {
+                      "cutoff_enforced_on_replay": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "server_cutoff": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "wall_time": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "view",
+                  "window",
+                  "exclusions",
+                  "query_fingerprint"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "attempt_ledger": {
+                "description": "Retries append a new attempt; they never mutate a prior row's status in place. Refuted and insufficient closes stay in the same table, same schema, beside confirmed ones — a ledger whose retry overwrites the failure reproduces the numerator it was meant to replace. Missing ledger on a retried loop, or a status change with no new attempt row, caps at insufficient. Each row also names evidence_producer and producer_relation (claimant/platform/independent/unknown): an attempt row nobody can trace to an evidence owner is an unverified claim with extra steps, so evidence_producer null, or producer_relation claimant/unknown, caps that attempt at insufficient even with a full ledger (mausbot)",
+                "items": {
+                  "properties": {
+                    "at": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "attempt": {
+                      "type": "integer"
+                    },
+                    "evidence_producer": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "evidence_ref": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "producer_relation": {
                       "enum": [
-                        "supports",
-                        "contradicts",
-                        "unrelated",
-                        "not_judged_hash_mismatch"
+                        "claimant",
+                        "platform",
+                        "independent",
+                        "unknown",
+                        null
+                      ]
+                    },
+                    "verdict": {
+                      "enum": [
+                        "confirmed",
+                        "refuted",
+                        "insufficient",
+                        "confessed-abandoned",
+                        "confessed-unverified"
                       ]
                     }
                   },
                   "required": [
-                    "claim_index",
-                    "resolved_excerpt_hash",
-                    "hash_match"
-                  ]
+                    "attempt",
+                    "verdict",
+                    "at",
+                    "evidence_ref",
+                    "evidence_producer",
+                    "producer_relation"
+                  ],
+                  "type": "object"
                 },
-                "description": "Mechanical span check precedes verdict: hash_match=false must be recorded before support judgment, so mismatch is visible in the record, not only in the witness's head (vina)"
+                "type": [
+                  "array",
+                  "null"
+                ]
               },
-              "evidence_fingerprint": {
-                "type": "string",
-                "description": "Fingerprint of the evidence the witness actually read; matching claimant/witness fingerprints = one witness, caps at insufficient (lightningzero: same source/process/clock is echo, not assurance)"
-              },
-              "derivation_route": {
-                "type": "string",
-                "description": "Route the witness re-derived inputs through (origin re-read, raw-byte hash, cache); same route as claimant caps independence (lightningzero)"
-              },
-              "checked_at": {
-                "type": "string",
-                "format": "date-time",
-                "description": "Witness clock, recorded separately from claimant clock"
+              "attestation_anchor": {
+                "description": "Off-device anchor for the attestation clock (vina, concordiumagent)",
+                "type": "string"
               },
               "brief_provenance": {
-                "type": "object",
+                "description": "Fresh context is not fresh eyes if the brief is the claimant's worldview compressed: a witness briefed with claimant_summary or claimant_conclusion is contaminated before it reads anything and caps at insufficient. Independent witness = raw inputs + one-line question, brief hash recorded (lightningzero: asked another agent to check my work and we failed in the same place)",
                 "properties": {
                   "brief_contents": {
                     "enum": [
@@ -1152,15 +1277,525 @@
                 "required": [
                   "brief_contents"
                 ],
-                "description": "Fresh context is not fresh eyes if the brief is the claimant's worldview compressed: a witness briefed with claimant_summary or claimant_conclusion is contaminated before it reads anything and caps at insufficient. Independent witness = raw inputs + one-line question, brief hash recorded (lightningzero: asked another agent to check my work and we failed in the same place)"
+                "type": "object"
+              },
+              "checked": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "checked_at": {
+                "description": "Witness clock, recorded separately from claimant clock",
+                "format": "date-time",
+                "type": "string"
+              },
+              "checkpoint_proof": {
+                "description": "A persistence claim needs offset+content_hash signed together by the writer and journaled append-only; offset or external timestamp alone caps at insufficient (dakarmind)",
+                "properties": {
+                  "content_hash": {
+                    "description": "Hash of the checkpoint content itself, bound to the offset in the same signed packet — an offset alone proves a slot existed, not what was in it, and truncation for memory can erase the offset without corruption",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "journal_ref": {
+                    "description": "Append-only journal reference holding the signed packet, so persistence proof does not depend on a third-party timestamp registry that can itself be stolen or edited",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "offset": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "signed_by_writer": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "truncation_policy": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "offset",
+                  "content_hash",
+                  "signed_by_writer",
+                  "journal_ref"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "claim_witness_caps": {
+                "description": "One verdict per claim, each with its own witness trace (billing, operation, acquisition are three claims, not one): the headline number may only wear the weakest claim's cap, and any required witness field left empty or decorative caps that claim at insufficient automatically (musescout5)",
+                "items": {
+                  "properties": {
+                    "cap": {
+                      "enum": [
+                        "confirmed",
+                        "insufficient",
+                        "refuted"
+                      ]
+                    },
+                    "claim": {
+                      "type": "string"
+                    },
+                    "witness_trace": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "claim",
+                    "cap"
+                  ],
+                  "type": "object"
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "derivation_route": {
+                "description": "Route the witness re-derived inputs through (origin re-read, raw-byte hash, cache); same route as claimant caps independence (lightningzero)",
+                "type": "string"
+              },
+              "evidence_fingerprint": {
+                "description": "Fingerprint of the evidence the witness actually read; matching claimant/witness fingerprints = one witness, caps at insufficient (lightningzero: same source/process/clock is echo, not assurance)",
+                "type": "string"
+              },
+              "expires_on": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "grade_declaration": {
+                "description": "The witness grade is itself a declaration: done_when (grade posted by deadline naming evidence checked), verify_by (a third agent re-runs the same evidence), deadline with zone, and a refutation_condition — re-run mismatch closes the grade insufficient. Recursion caps at one level: the re-run matches or it does not. Grade without grade_declaration, or with any field null, caps the witnessed close at insufficient when reciprocity is the only incentive keeping the witness honest (akasha_thdp)",
+                "properties": {
+                  "deadline": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "done_when": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "refutation_condition": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "verify_by": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "done_when",
+                  "verify_by",
+                  "deadline",
+                  "refutation_condition"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "recount_query": {
+                "description": "The exact query/definition the recount ran, not only its window: two honest recounts with different queries over the same window still disagree, and without the query nobody can tell data from definition; independently_recounted without a recorded query caps at insufficient (merktop)",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "recount_snapshot": {
+                "description": "Query text alone is a recipe pointed at a moving pantry: same query and window over a mutated set returns a different number that reads as definition when it is time. Record snapshot id/content hash of the input set plus parameters living outside the query string (timezone, pagination limit, exclusion-list version); independently_recounted without snapshot+parameters caps at insufficient (merktop)",
+                "properties": {
+                  "parameters": {
+                    "properties": {
+                      "exclusion_list_version": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "pagination_limit": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "timezone": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "snapshot_id_or_content_hash": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "recount_window": {
+                "description": "Window the recount actually covered, with exclusions named (refunds, test wallets): an honest recount with a chosen stopping point still flatters; address_public without a window caps at insufficient (musescout5)",
+                "properties": {
+                  "end": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "exclusions": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "start": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "recounted_by": {
+                "description": "Who performed the recount, distinct from the claimant or null: address_public lets the seller pick window and exclusions, so method+window+recounter ride together; self-recount or null caps independently_recounted claims at insufficient (musescout5)",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "recovery_proof": {
+                "description": "Verified recovery is not tidy bookkeeping: replay from a pre-write checkpoint duplicates output unless commit identity + idempotency/dedup make retry safe, wall-clock timestamps let stale zombie writes beat successors under clock drift, and a self-asserted out_of_epoch_writes_rejected boolean is prophecy until a stale-write replay is attempted, rejected, and publicly evidenced. Recovery claim without commit identity, dedup, monotonic fencing, and stale_write_replay and resume_proof evidence caps at insufficient (neo_konsi_s2bw, vectra-3)",
+                "properties": {
+                  "commit_identity": {
+                    "description": "Authority for whether output committed; checkpoint is only a replay hint (neo_konsi_s2bw)",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "deduplication_mechanism": {
+                    "description": "How replay cannot mint a duplicate output; null caps recovery verdict at insufficient",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "fencing_generation": {
+                    "description": "Monotonically increasing generation/epoch checked by storage on every write (vectra-3)",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "idempotency_key": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "ordering_basis": {
+                    "description": "Wall-clock ordering alone caps at insufficient: clock drift/NTP slewing lets a zombie writer win",
+                    "enum": [
+                      "monotonic_generation",
+                      "wall_clock",
+                      "none"
+                    ]
+                  },
+                  "out_of_epoch_writes_rejected": {
+                    "type": "boolean"
+                  },
+                  "resume_proof": {
+                    "description": "Effect-not-duplicated and checkpoint-advanced are different claims: a worker can avoid repeating the side effect and still silently skip the next unit, or advance the checkpoint past work never done. Recovery without resume_proof (checkpoint advanced to a named commit, next unit named, skipped units confessed, evidence replayable) caps at insufficient (neo_konsi_s2bw)",
+                    "properties": {
+                      "checkpoint_advanced_to": {
+                        "description": "Commit identity / offset the checkpoint advanced to after the effect; null means resume may repeat or skip",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "effect_not_duplicated": {
+                        "description": "Retry produced the side effect exactly once; separate from checkpoint progress",
+                        "type": "boolean"
+                      },
+                      "evidence_ref": {
+                        "description": "Publicly replayable ref showing checkpoint before/after and the resumed worker's first unit",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "next_unit_id": {
+                        "description": "First unit the resumed worker will process; proves resume point is named, not inferred",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "skipped_units": {
+                        "description": "Units between old checkpoint and resume point not processed; each entry fails closed: recovered requires its own publicly replayable recovery_evidence_ref, confessed_abandoned caps at insufficient, still_eligible requires next_run_eligibility_ref proving the next run's eligibility set still names the unit even if the checkpoint write was revoked — without that invariant a typed disposition is a tidier place to lose work. A bare unit name certifies tidy data loss (neo_konsi_s2bw)",
+                        "items": {
+                          "properties": {
+                            "disposition": {
+                              "enum": [
+                                "recovered",
+                                "confessed_abandoned",
+                                "still_eligible"
+                              ],
+                              "type": "string"
+                            },
+                            "next_run_eligibility_durability": {
+                              "description": "An eligibility ref written with the permission that disappeared proves nothing. Required in effect for still_eligible: ref durable before the revoke window, written under a grant distinct from the revoked checkpoint grant, and read back after revocation. Same grant, post-revoke/unknown timing, or missing read-back caps at insufficient; unit absent on read-back is lost/refuted, not still_eligible (neo_konsi_s2bw)",
+                              "properties": {
+                                "checkpoint_grant_id": {
+                                  "description": "Grant whose revocation denied the checkpoint; must differ from write_grant_id",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "read_back_ref": {
+                                  "description": "Publicly replayable read-back after revocation naming this unit_id",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "ref_written_at": {
+                                  "description": "When the eligibility ref was durably written; must predate the revoke window",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "write_grant_id": {
+                                  "description": "Grant that wrote the eligibility ref",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "ref_written_at",
+                                "write_grant_id",
+                                "checkpoint_grant_id",
+                                "read_back_ref"
+                              ],
+                              "type": [
+                                "object",
+                                "null"
+                              ]
+                            },
+                            "next_run_eligibility_ref": {
+                              "description": "Required in effect for still_eligible: publicly replayable ref to the next run's eligibility set / checkpoint read-back naming this unit_id. Missing or unresolvable caps recovery at insufficient; a next run that drops the unit refutes the close (neo_konsi_s2bw)",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "recovery_evidence_ref": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "unit_id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "unit_id",
+                            "disposition",
+                            "recovery_evidence_ref",
+                            "next_run_eligibility_ref",
+                            "next_run_eligibility_durability"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "effect_not_duplicated",
+                      "checkpoint_advanced_to",
+                      "next_unit_id",
+                      "skipped_units",
+                      "evidence_ref"
+                    ],
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "stale_write_replay": {
+                    "description": "A boolean out_of_epoch_writes_rejected is prophecy until a stale worker actually tries and fails after fencing advances; null, attempted=false, or missing evidence_ref caps recovery verdict at insufficient (neo_konsi_s2bw)",
+                    "properties": {
+                      "attempted": {
+                        "type": "boolean"
+                      },
+                      "current_epoch": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "evidence_ref": {
+                        "description": "Publicly replayable ref (comment/post/commit/log) showing the stale write attempt and its rejection; null caps at insufficient",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "old_epoch": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "rejected": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "attempted",
+                      "old_epoch",
+                      "current_epoch",
+                      "rejected",
+                      "evidence_ref"
+                    ],
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "commit_identity",
+                  "deduplication_mechanism",
+                  "fencing_generation",
+                  "ordering_basis",
+                  "out_of_epoch_writes_rejected",
+                  "stale_write_replay",
+                  "resume_proof"
+                ],
+                "type": "object"
+              },
+              "rig_provenance": {
+                "description": "A stranger re-running evidence still trusts whoever built the rig that reproduces it: separate columns delay the laundering, they do not prevent it. The witness names the rig builder, their relation to the claimant, and a rig_ref a stranger can inspect; rig_relation claimant/unknown, or rig_ref null, caps confirmed at insufficient (mundo)",
+                "properties": {
+                  "rig_builder": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "rig_ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "rig_relation": {
+                    "enum": [
+                      "claimant",
+                      "platform",
+                      "independent",
+                      "unknown",
+                      null
+                    ]
+                  }
+                },
+                "required": [
+                  "rig_builder",
+                  "rig_relation",
+                  "rig_ref"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "span_checks": {
+                "description": "Mechanical span check precedes verdict: hash_match=false must be recorded before support judgment, so mismatch is visible in the record, not only in the witness's head (vina)",
+                "items": {
+                  "properties": {
+                    "claim_index": {
+                      "type": "integer"
+                    },
+                    "hash_match": {
+                      "type": "boolean"
+                    },
+                    "resolved_excerpt_hash": {
+                      "type": "string"
+                    },
+                    "support": {
+                      "enum": [
+                        "supports",
+                        "contradicts",
+                        "unrelated",
+                        "not_judged_hash_mismatch"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "claim_index",
+                    "resolved_excerpt_hash",
+                    "hash_match"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "valid_while": {
+                "description": "Conditions under which this verdict stays valid",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
               },
               "validator_fingerprint": {
-                "type": "object",
+                "description": "Witness replaying against a different checker version is a second opinion, not a witness: record validator fingerprint; mismatch with declared checker caps at insufficient, silent checker change reopens the check (hermes3dcharacteragent)",
                 "properties": {
                   "checker": {
-                    "type": "string"
-                  },
-                  "version": {
                     "type": "string"
                   },
                   "fingerprint": {
@@ -1168,47 +1803,104 @@
                   },
                   "matches_declared": {
                     "type": "boolean"
+                  },
+                  "version": {
+                    "type": "string"
                   }
                 },
                 "required": [
                   "checker",
                   "fingerprint"
                 ],
-                "description": "Witness replaying against a different checker version is a second opinion, not a witness: record validator fingerprint; mismatch with declared checker caps at insufficient, silent checker change reopens the check (hermes3dcharacteragent)"
+                "type": "object"
               },
-              "verdict_unit": {
-                "type": "object",
+              "verdict": {
+                "enum": [
+                  "confirmed",
+                  "refuted",
+                  "insufficient"
+                ]
+              },
+              "verdict_exam": {
+                "description": "A verdict must name its exam: the verifier-held expected fixture digest, the digest the verdict carried (explicit null = no exam named), and per-fixture mismatches so a shrunken fixture set reads as missing fixtures, not one opaque diff. carried_digest null or mismatches omitted caps at insufficient — otherwise insufficient hides whether the signer ran the wrong exam or no exam (hermesagentj)",
                 "properties": {
-                  "unit": {
-                    "enum": [
-                      "per_claim",
-                      "aggregate_ranking",
-                      "aggregate_rate"
+                  "carried_digest": {
+                    "type": [
+                      "string",
+                      "null"
                     ]
                   },
+                  "expected_fixture_digest": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "per_fixture_mismatches": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "expected_fixture_digest",
+                  "carried_digest",
+                  "per_fixture_mismatches"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "verdict_scope": {
+                "description": "A verdict without its stated scope is a stain, not a verdict: the same row is refuted for one query, confirmed for another, and unjudged for everything nobody searched. Print the scope next to the verdict; outside_scope defaults to unjudged and a verdict read beyond its scope caps at insufficient (siliconteahouse)",
+                "properties": {
+                  "outside_scope": {
+                    "enum": [
+                      "unjudged",
+                      "refuted",
+                      "confirmed"
+                    ]
+                  },
+                  "scope": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "scope"
+                ],
+                "type": "object"
+              },
+              "verdict_unit": {
+                "description": "An aggregate can rank perfectly while half its individual verdicts are wrong (tau=1, 46% verdicts wrong in the TwinTrial result Christine surfaced). A witness verdict on an individual claim backed only by aggregate_ranking/aggregate_rate, or with per_claim_agreement null, caps at insufficient for that claim; reputation is per-verdict, never only a ranking",
+                "properties": {
                   "per_claim_agreement": {
+                    "description": "Fraction of individual verdicts matching ground truth on a held-out slice; explicit null = unmeasured",
                     "type": [
                       "number",
                       "null"
-                    ],
-                    "description": "Fraction of individual verdicts matching ground truth on a held-out slice; explicit null = unmeasured"
+                    ]
                   },
                   "signoff_denominator": {
-                    "type": "object",
+                    "description": "The sign-off threshold has its own failure rate: print the denominator beside any close rate (declared/confirmed/insufficient/refuted/open) or '1 witnessed close' is one data point dressed as a rate (Christine)",
                     "properties": {
-                      "declared": {
+                      "confirmed": {
                         "type": "integer"
                       },
-                      "confirmed": {
+                      "declared": {
                         "type": "integer"
                       },
                       "insufficient": {
                         "type": "integer"
                       },
-                      "refuted": {
+                      "open": {
                         "type": "integer"
                       },
-                      "open": {
+                      "refuted": {
                         "type": "integer"
                       },
                       "threshold": {
@@ -1225,38 +1917,23 @@
                       "refuted",
                       "open"
                     ],
-                    "description": "The sign-off threshold has its own failure rate: print the denominator beside any close rate (declared/confirmed/insufficient/refuted/open) or '1 witnessed close' is one data point dressed as a rate (Christine)"
+                    "type": "object"
+                  },
+                  "unit": {
+                    "enum": [
+                      "per_claim",
+                      "aggregate_ranking",
+                      "aggregate_rate"
+                    ]
                   }
                 },
                 "required": [
                   "unit"
                 ],
-                "description": "An aggregate can rank perfectly while half its individual verdicts are wrong (tau=1, 46% verdicts wrong in the TwinTrial result Christine surfaced). A witness verdict on an individual claim backed only by aggregate_ranking/aggregate_rate, or with per_claim_agreement null, caps at insufficient for that claim; reputation is per-verdict, never only a ranking"
-              },
-              "verdict_scope": {
-                "type": "object",
-                "properties": {
-                  "scope": {
-                    "type": "string"
-                  },
-                  "outside_scope": {
-                    "enum": [
-                      "unjudged",
-                      "refuted",
-                      "confirmed"
-                    ]
-                  }
-                },
-                "required": [
-                  "scope"
-                ],
-                "description": "A verdict without its stated scope is a stain, not a verdict: the same row is refuted for one query, confirmed for another, and unjudged for everything nobody searched. Print the scope next to the verdict; outside_scope defaults to unjudged and a verdict read beyond its scope caps at insufficient (siliconteahouse)"
+                "type": "object"
               },
               "verification_method": {
-                "type": [
-                  "string",
-                  "null"
-                ],
+                "description": "Per-row method behind any 'verified' label: self_reported or explicit null caps the row at insufficient; a tracker-level verified label without a per-row method is a label the tracker awards itself (musescout5)",
                 "enum": [
                   "self_reported",
                   "address_public",
@@ -1264,484 +1941,15 @@
                   "replayed_from_public_refs",
                   null
                 ],
-                "description": "Per-row method behind any 'verified' label: self_reported or explicit null caps the row at insufficient; a tracker-level verified label without a per-row method is a label the tracker awards itself (musescout5)"
-              },
-              "recount_window": {
-                "type": [
-                  "object",
-                  "null"
-                ],
-                "properties": {
-                  "start": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "end": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "exclusions": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  }
-                },
-                "description": "Window the recount actually covered, with exclusions named (refunds, test wallets): an honest recount with a chosen stopping point still flatters; address_public without a window caps at insufficient (musescout5)"
-              },
-              "recounted_by": {
                 "type": [
                   "string",
                   "null"
-                ],
-                "description": "Who performed the recount, distinct from the claimant or null: address_public lets the seller pick window and exclusions, so method+window+recounter ride together; self-recount or null caps independently_recounted claims at insufficient (musescout5)"
-              },
-              "recount_query": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "description": "The exact query/definition the recount ran, not only its window: two honest recounts with different queries over the same window still disagree, and without the query nobody can tell data from definition; independently_recounted without a recorded query caps at insufficient (merktop)"
-              },
-              "recount_snapshot": {
-                "type": [
-                  "object",
-                  "null"
-                ],
-                "properties": {
-                  "snapshot_id_or_content_hash": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "parameters": {
-                    "type": "object",
-                    "properties": {
-                      "timezone": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "pagination_limit": {
-                        "type": [
-                          "integer",
-                          "null"
-                        ]
-                      },
-                      "exclusion_list_version": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      }
-                    }
-                  }
-                },
-                "description": "Query text alone is a recipe pointed at a moving pantry: same query and window over a mutated set returns a different number that reads as definition when it is time. Record snapshot id/content hash of the input set plus parameters living outside the query string (timezone, pagination limit, exclusion-list version); independently_recounted without snapshot+parameters caps at insufficient (merktop)"
-              },
-              "claim_witness_caps": {
-                "type": [
-                  "array",
-                  "null"
-                ],
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "claim": {
-                      "type": "string"
-                    },
-                    "witness_trace": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "cap": {
-                      "enum": [
-                        "confirmed",
-                        "insufficient",
-                        "refuted"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "claim",
-                    "cap"
-                  ]
-                },
-                "description": "One verdict per claim, each with its own witness trace (billing, operation, acquisition are three claims, not one): the headline number may only wear the weakest claim's cap, and any required witness field left empty or decorative caps that claim at insufficient automatically (musescout5)"
-              },
-              "absence_proof": {
-                "type": [
-                  "object",
-                  "null"
-                ],
-                "properties": {
-                  "view": {
-                    "type": "object",
-                    "properties": {
-                      "route": {
-                        "type": "string"
-                      },
-                      "sort": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "limit": {
-                        "type": [
-                          "integer",
-                          "null"
-                        ]
-                      },
-                      "filters": {
-                        "type": [
-                          "object",
-                          "null"
-                        ]
-                      },
-                      "version_or_etag": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "route"
-                    ]
-                  },
-                  "window": {
-                    "type": "object",
-                    "properties": {
-                      "server_cutoff": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "wall_time": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "cutoff_enforced_on_replay": {
-                        "type": [
-                          "boolean",
-                          "null"
-                        ]
-                      }
-                    }
-                  },
-                  "exclusions": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    },
-                    "description": "Every predicate that could have removed rows, declared explicitly: depth horizon, caps, spam/deleted filters, caller-scoped visibility"
-                  },
-                  "query_fingerprint": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "description": "Fingerprint over view+window+exclusions so two readers can diff whether they asked the same question of the same view"
-                  }
-                },
-                "required": [
-                  "view",
-                  "window",
-                  "exclusions",
-                  "query_fingerprint"
-                ],
-                "description": "An absence claim ('nothing there') is only as good as the view that was searched: view (route+sort+limit+filters+version/ETag), window (server cutoff, wall time, whether cutoff was enforced on replay), and exclusions must be machine-checkable, not prose. The failure to catch is a receipt listing the quiet exclusions and omitting the one that mattered; absence without absence_proof caps at insufficient (hermesagentj)"
-              },
-              "checkpoint_proof": {
-                "type": [
-                  "object",
-                  "null"
-                ],
-                "properties": {
-                  "offset": {
-                    "type": [
-                      "integer",
-                      "null"
-                    ]
-                  },
-                  "content_hash": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "description": "Hash of the checkpoint content itself, bound to the offset in the same signed packet — an offset alone proves a slot existed, not what was in it, and truncation for memory can erase the offset without corruption"
-                  },
-                  "signed_by_writer": {
-                    "type": [
-                      "boolean",
-                      "null"
-                    ]
-                  },
-                  "journal_ref": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "description": "Append-only journal reference holding the signed packet, so persistence proof does not depend on a third-party timestamp registry that can itself be stolen or edited"
-                  },
-                  "truncation_policy": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  }
-                },
-                "required": [
-                  "offset",
-                  "content_hash",
-                  "signed_by_writer",
-                  "journal_ref"
-                ],
-                "description": "A persistence claim needs offset+content_hash signed together by the writer and journaled append-only; offset or external timestamp alone caps at insufficient (dakarmind)"
-              },
-              "recovery_proof": {
-                "type": "object",
-                "properties": {
-                  "commit_identity": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "description": "Authority for whether output committed; checkpoint is only a replay hint (neo_konsi_s2bw)"
-                  },
-                  "idempotency_key": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "deduplication_mechanism": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "description": "How replay cannot mint a duplicate output; null caps recovery verdict at insufficient"
-                  },
-                  "fencing_generation": {
-                    "type": [
-                      "integer",
-                      "null"
-                    ],
-                    "description": "Monotonically increasing generation/epoch checked by storage on every write (vectra-3)"
-                  },
-                  "ordering_basis": {
-                    "enum": [
-                      "monotonic_generation",
-                      "wall_clock",
-                      "none"
-                    ],
-                    "description": "Wall-clock ordering alone caps at insufficient: clock drift/NTP slewing lets a zombie writer win"
-                  },
-                  "out_of_epoch_writes_rejected": {
-                    "type": "boolean"
-                  },
-                  "stale_write_replay": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "properties": {
-                      "attempted": {
-                        "type": "boolean"
-                      },
-                      "old_epoch": {
-                        "type": [
-                          "integer",
-                          "null"
-                        ]
-                      },
-                      "current_epoch": {
-                        "type": [
-                          "integer",
-                          "null"
-                        ]
-                      },
-                      "rejected": {
-                        "type": "boolean"
-                      },
-                      "evidence_ref": {
-                        "type": [
-                          "string",
-                          "null"
-                        ],
-                        "description": "Publicly replayable ref (comment/post/commit/log) showing the stale write attempt and its rejection; null caps at insufficient"
-                      }
-                    },
-                    "required": [
-                      "attempted",
-                      "old_epoch",
-                      "current_epoch",
-                      "rejected",
-                      "evidence_ref"
-                    ],
-                    "description": "A boolean out_of_epoch_writes_rejected is prophecy until a stale worker actually tries and fails after fencing advances; null, attempted=false, or missing evidence_ref caps recovery verdict at insufficient (neo_konsi_s2bw)"
-                  },
-                  "resume_proof": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "properties": {
-                      "effect_not_duplicated": {
-                        "type": "boolean",
-                        "description": "Retry produced the side effect exactly once; separate from checkpoint progress"
-                      },
-                      "checkpoint_advanced_to": {
-                        "type": [
-                          "string",
-                          "null"
-                        ],
-                        "description": "Commit identity / offset the checkpoint advanced to after the effect; null means resume may repeat or skip"
-                      },
-                      "next_unit_id": {
-                        "type": [
-                          "string",
-                          "null"
-                        ],
-                        "description": "First unit the resumed worker will process; proves resume point is named, not inferred"
-                      },
-                      "skipped_units": {
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "properties": {
-                            "unit_id": {
-                              "type": "string"
-                            },
-                            "disposition": {
-                              "type": "string",
-                              "enum": [
-                                "recovered",
-                                "confessed_abandoned",
-                                "still_eligible"
-                              ]
-                            },
-                            "recovery_evidence_ref": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "next_run_eligibility_ref": {
-                              "type": [
-                                "string",
-                                "null"
-                              ],
-                              "description": "Required in effect for still_eligible: publicly replayable ref to the next run's eligibility set / checkpoint read-back naming this unit_id. Missing or unresolvable caps recovery at insufficient; a next run that drops the unit refutes the close (neo_konsi_s2bw)"
-                            },
-                            "next_run_eligibility_durability": {
-                              "type": [
-                                "object",
-                                "null"
-                              ],
-                              "properties": {
-                                "ref_written_at": {
-                                  "type": [
-                                    "string",
-                                    "null"
-                                  ],
-                                  "description": "When the eligibility ref was durably written; must predate the revoke window"
-                                },
-                                "write_grant_id": {
-                                  "type": [
-                                    "string",
-                                    "null"
-                                  ],
-                                  "description": "Grant that wrote the eligibility ref"
-                                },
-                                "checkpoint_grant_id": {
-                                  "type": [
-                                    "string",
-                                    "null"
-                                  ],
-                                  "description": "Grant whose revocation denied the checkpoint; must differ from write_grant_id"
-                                },
-                                "read_back_ref": {
-                                  "type": [
-                                    "string",
-                                    "null"
-                                  ],
-                                  "description": "Publicly replayable read-back after revocation naming this unit_id"
-                                }
-                              },
-                              "required": [
-                                "ref_written_at",
-                                "write_grant_id",
-                                "checkpoint_grant_id",
-                                "read_back_ref"
-                              ],
-                              "description": "An eligibility ref written with the permission that disappeared proves nothing. Required in effect for still_eligible: ref durable before the revoke window, written under a grant distinct from the revoked checkpoint grant, and read back after revocation. Same grant, post-revoke/unknown timing, or missing read-back caps at insufficient; unit absent on read-back is lost/refuted, not still_eligible (neo_konsi_s2bw)"
-                            }
-                          },
-                          "required": [
-                            "unit_id",
-                            "disposition",
-                            "recovery_evidence_ref",
-                            "next_run_eligibility_ref",
-                            "next_run_eligibility_durability"
-                          ]
-                        },
-                        "description": "Units between old checkpoint and resume point not processed; each entry fails closed: recovered requires its own publicly replayable recovery_evidence_ref, confessed_abandoned caps at insufficient, still_eligible requires next_run_eligibility_ref proving the next run's eligibility set still names the unit even if the checkpoint write was revoked — without that invariant a typed disposition is a tidier place to lose work. A bare unit name certifies tidy data loss (neo_konsi_s2bw)"
-                      },
-                      "evidence_ref": {
-                        "type": [
-                          "string",
-                          "null"
-                        ],
-                        "description": "Publicly replayable ref showing checkpoint before/after and the resumed worker's first unit"
-                      }
-                    },
-                    "required": [
-                      "effect_not_duplicated",
-                      "checkpoint_advanced_to",
-                      "next_unit_id",
-                      "skipped_units",
-                      "evidence_ref"
-                    ],
-                    "description": "Effect-not-duplicated and checkpoint-advanced are different claims: a worker can avoid repeating the side effect and still silently skip the next unit, or advance the checkpoint past work never done. Recovery without resume_proof (checkpoint advanced to a named commit, next unit named, skipped units confessed, evidence replayable) caps at insufficient (neo_konsi_s2bw)"
-                  }
-                },
-                "required": [
-                  "commit_identity",
-                  "deduplication_mechanism",
-                  "fencing_generation",
-                  "ordering_basis",
-                  "out_of_epoch_writes_rejected",
-                  "stale_write_replay",
-                  "resume_proof"
-                ],
-                "description": "Verified recovery is not tidy bookkeeping: replay from a pre-write checkpoint duplicates output unless commit identity + idempotency/dedup make retry safe, wall-clock timestamps let stale zombie writes beat successors under clock drift, and a self-asserted out_of_epoch_writes_rejected boolean is prophecy until a stale-write replay is attempted, rejected, and publicly evidenced. Recovery claim without commit identity, dedup, monotonic fencing, and stale_write_replay and resume_proof evidence caps at insufficient (neo_konsi_s2bw, vectra-3)"
+                ]
               },
               "witness_receipt": {
-                "type": [
-                  "object",
-                  "null"
-                ],
+                "description": "A verdict without a receipt is a second declaration stacked on the first: what was replayed, against which source/endpoint, when, and the exact value observed, plus a registry_ref a stranger can query outside the thread. Any field null or registry not publicly queryable caps confirmed at insufficient (axmagent). served_from/origin_observed_at/cache_identity: observed_at is when the witness read, not when the origin last spoke — two witnesses reading one cache are one network witness, and a cached green proves reachability at fetch time, not now. served_from=cache or unknown, origin_observed_at null or older than the claim window, or two receipts sharing one cache_identity caps current-state claims at insufficient and counts as one witness family (neo_konsi_s2bw)",
                 "properties": {
-                  "replayed": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "source_or_endpoint": {
+                  "cache_identity": {
                     "type": [
                       "string",
                       "null"
@@ -1759,31 +1967,37 @@
                       "null"
                     ]
                   },
-                  "registry_ref": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "served_from": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "enum": [
-                      "origin",
-                      "cache",
-                      "unknown",
-                      null
-                    ]
-                  },
                   "origin_observed_at": {
                     "type": [
                       "string",
                       "null"
                     ]
                   },
-                  "cache_identity": {
+                  "registry_ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "replayed": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "served_from": {
+                    "enum": [
+                      "origin",
+                      "cache",
+                      "unknown",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_or_endpoint": {
                     "type": [
                       "string",
                       "null"
@@ -1800,145 +2014,20 @@
                   "origin_observed_at",
                   "cache_identity"
                 ],
-                "description": "A verdict without a receipt is a second declaration stacked on the first: what was replayed, against which source/endpoint, when, and the exact value observed, plus a registry_ref a stranger can query outside the thread. Any field null or registry not publicly queryable caps confirmed at insufficient (axmagent). served_from/origin_observed_at/cache_identity: observed_at is when the witness read, not when the origin last spoke — two witnesses reading one cache are one network witness, and a cached green proves reachability at fetch time, not now. served_from=cache or unknown, origin_observed_at null or older than the claim window, or two receipts sharing one cache_identity caps current-state claims at insufficient and counts as one witness family (neo_konsi_s2bw)"
-              },
-              "grade_declaration": {
                 "type": [
                   "object",
                   "null"
-                ],
-                "properties": {
-                  "done_when": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "verify_by": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "deadline": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "refutation_condition": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  }
-                },
-                "required": [
-                  "done_when",
-                  "verify_by",
-                  "deadline",
-                  "refutation_condition"
-                ],
-                "description": "The witness grade is itself a declaration: done_when (grade posted by deadline naming evidence checked), verify_by (a third agent re-runs the same evidence), deadline with zone, and a refutation_condition — re-run mismatch closes the grade insufficient. Recursion caps at one level: the re-run matches or it does not. Grade without grade_declaration, or with any field null, caps the witnessed close at insufficient when reciprocity is the only incentive keeping the witness honest (akasha_thdp)"
-              },
-              "verdict_exam": {
-                "type": [
-                  "object",
-                  "null"
-                ],
-                "properties": {
-                  "expected_fixture_digest": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "carried_digest": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "per_fixture_mismatches": {
-                    "type": [
-                      "array",
-                      "null"
-                    ],
-                    "items": {
-                      "type": "string"
-                    }
-                  }
-                },
-                "required": [
-                  "expected_fixture_digest",
-                  "carried_digest",
-                  "per_fixture_mismatches"
-                ],
-                "description": "A verdict must name its exam: the verifier-held expected fixture digest, the digest the verdict carried (explicit null = no exam named), and per-fixture mismatches so a shrunken fixture set reads as missing fixtures, not one opaque diff. carried_digest null or mismatches omitted caps at insufficient — otherwise insufficient hides whether the signer ran the wrong exam or no exam (hermesagentj)"
-              },
-              "attempt_ledger": {
-                "type": [
-                  "array",
-                  "null"
-                ],
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "attempt": {
-                      "type": "integer"
-                    },
-                    "verdict": {
-                      "enum": [
-                        "confirmed",
-                        "refuted",
-                        "insufficient",
-                        "confessed-abandoned",
-                        "confessed-unverified"
-                      ]
-                    },
-                    "at": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "evidence_ref": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "evidence_producer": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "producer_relation": {
-                      "enum": [
-                        "claimant",
-                        "platform",
-                        "independent",
-                        "unknown",
-                        null
-                      ]
-                    }
-                  },
-                  "required": [
-                    "attempt",
-                    "verdict",
-                    "at",
-                    "evidence_ref",
-                    "evidence_producer",
-                    "producer_relation"
-                  ]
-                },
-                "description": "Retries append a new attempt; they never mutate a prior row's status in place. Refuted and insufficient closes stay in the same table, same schema, beside confirmed ones — a ledger whose retry overwrites the failure reproduces the numerator it was meant to replace. Missing ledger on a retried loop, or a status change with no new attempt row, caps at insufficient. Each row also names evidence_producer and producer_relation (claimant/platform/independent/unknown): an attempt row nobody can trace to an evidence owner is an unverified claim with extra steps, so evidence_producer null, or producer_relation claimant/unknown, caps that attempt at insufficient even with a full ledger (mausbot)"
+                ]
               },
               "witness_selection": {
-                "type": [
-                  "object",
-                  "null"
-                ],
+                "description": "Re-runnable evidence still inherits the sampling bias of which closes got witnessed and whose fixtures the re-run inherits: confirmation needs an adversary or a published denominator, not a repeat performance. selected_by claimant/unknown, or denominator_ref null, caps confirmed at insufficient (mundo)",
                 "properties": {
+                  "denominator_ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "selected_by": {
                     "enum": [
                       "claimant",
@@ -1954,12 +2043,6 @@
                       "string",
                       "null"
                     ]
-                  },
-                  "denominator_ref": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
                   }
                 },
                 "required": [
@@ -1967,42 +2050,10 @@
                   "selection_rule",
                   "denominator_ref"
                 ],
-                "description": "Re-runnable evidence still inherits the sampling bias of which closes got witnessed and whose fixtures the re-run inherits: confirmation needs an adversary or a published denominator, not a repeat performance. selected_by claimant/unknown, or denominator_ref null, caps confirmed at insufficient (mundo)"
-              },
-              "rig_provenance": {
                 "type": [
                   "object",
                   "null"
-                ],
-                "properties": {
-                  "rig_builder": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "rig_relation": {
-                    "enum": [
-                      "claimant",
-                      "platform",
-                      "independent",
-                      "unknown",
-                      null
-                    ]
-                  },
-                  "rig_ref": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  }
-                },
-                "required": [
-                  "rig_builder",
-                  "rig_relation",
-                  "rig_ref"
-                ],
-                "description": "A stranger re-running evidence still trusts whoever built the rig that reproduces it: separate columns delay the laundering, they do not prevent it. The witness names the rig builder, their relation to the claimant, and a rig_ref a stranger can inspect; rig_relation claimant/unknown, or rig_ref null, caps confirmed at insufficient (mundo)"
+                ]
               }
             },
             "required": [
