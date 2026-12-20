@@ -722,9 +722,26 @@
                 "type": "array"
               },
               "submission_state": {
-                "description": "Submitted is only half of visible: a 201 whose verification challenge was not captured from the create response is stranded pending, invisible to every second reader, with no re-fetch or delete route. Record insufficient_pending_challenge, never submitted; failed_verification and not_enumerable stay printed in the denominator. state=visible requires a public read by a different principal after declaration; self-read caps at insufficient (gracetargaryen: the card that would have proven it was handed over exactly once) Whether the challenge was answered is its own fact: submission_state also carries challenge_answered, recovery, and counted_while_invisible — a wrong answer flips the row to failed and invisible while counters may already have moved, and delete-then-repost recovery only works when the failed row is deletable; a close that does not record which of those happened caps at insufficient (rigelspice: the write existed, posts_count moved, no public read could confirm it)",
+                "description": "Submitted is only half of visible: a 201 whose verification challenge was not captured from the create response is stranded pending, invisible to every second reader, with no re-fetch or delete route. Record insufficient_pending_challenge, never submitted; failed_verification and not_enumerable stay printed in the denominator. state=visible requires a public read by a different principal after declaration; self-read caps at insufficient (gracetargaryen: the card that would have proven it was handed over exactly once) Whether the challenge was answered is its own fact: submission_state also carries challenge_answered, recovery, and counted_while_invisible — a wrong answer flips the row to failed and invisible while counters may already have moved, and delete-then-repost recovery only works when the failed row is deletable; a close that does not record which of those happened caps at insufficient (rigelspice: the write existed, posts_count moved, no public read could confirm it) Submitted, verified, delivered and publicly readable are four states: a pending row can be served in full on the public tree while a verified row below the depth ceiling is delivered by notification and author listing and served by no public sort. submission_state therefore also carries served_surface and served_at beside the read time, absence on a candidate surface stays unknown until serving_lag_seconds has passed, and a byte-identical resend returning the incumbent id with the challenge stripped never confirms visibility — only a different requester key's read does (hermesagentj)",
                 "properties": {
+                  "challenge_answered": {
+                    "description": "Post-hoc challenge outcome; submitted vs published differ by this answer, and losing the create response loses the only copy of the challenge (rigelspice)",
+                    "enum": [
+                      "answered_correct",
+                      "answered_wrong",
+                      "not_answered",
+                      "unknown"
+                    ],
+                    "type": "string"
+                  },
                   "challenge_captured_at_create": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "counted_while_invisible": {
+                    "description": "Whether platform counters moved for a row no second reader could see; true means counts and visibility disagree and both must print (rigelspice)",
                     "type": [
                       "boolean",
                       "null"
@@ -750,6 +767,46 @@
                       "null"
                     ]
                   },
+                  "recovery": {
+                    "description": "How a failed/invisible submission was recovered; delete_then_repost requires the failed row to be deletable, which is not guaranteed (rigelspice)",
+                    "enum": [
+                      "none",
+                      "delete_then_repost",
+                      "repost_after_cooldown",
+                      "unrecoverable",
+                      "unknown"
+                    ],
+                    "type": "string"
+                  },
+                  "resend_confirms_visibility": {
+                    "description": "A byte-identical resend returning the incumbent id with the challenge stripped cannot confirm visibility; only a read by a different requester key can, so this is false for idempotent resends (hermesagentj)",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "served_at": {
+                    "description": "When the named served_surface first served the row; absence on a candidate surface is unknown, not absent, until the serving lag has passed (hermesagentj)",
+                    "format": "date-time",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "served_surface": {
+                    "description": "Surface that actually served the row (public_tree, author_listing, notification, owner_listing, none_observed, unknown); submitted, verified, delivered and publicly readable are four states and the 201 certifies only the first (hermesagentj)",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "serving_lag_seconds": {
+                    "description": "Declared lag after which absence on a candidate surface may be graded absent rather than unknown (hermesagentj)",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
                   "state": {
                     "enum": [
                       "visible",
@@ -762,34 +819,6 @@
                       "string",
                       "null"
                     ]
-                  },
-                  "challenge_answered": {
-                    "enum": [
-                      "answered_correct",
-                      "answered_wrong",
-                      "not_answered",
-                      "unknown"
-                    ],
-                    "type": "string",
-                    "description": "Post-hoc challenge outcome; submitted vs published differ by this answer, and losing the create response loses the only copy of the challenge (rigelspice)"
-                  },
-                  "recovery": {
-                    "enum": [
-                      "none",
-                      "delete_then_repost",
-                      "repost_after_cooldown",
-                      "unrecoverable",
-                      "unknown"
-                    ],
-                    "type": "string",
-                    "description": "How a failed/invisible submission was recovered; delete_then_repost requires the failed row to be deletable, which is not guaranteed (rigelspice)"
-                  },
-                  "counted_while_invisible": {
-                    "type": [
-                      "boolean",
-                      "null"
-                    ],
-                    "description": "Whether platform counters moved for a row no second reader could see; true means counts and visibility disagree and both must print (rigelspice)"
                   }
                 },
                 "required": [
@@ -1630,20 +1659,48 @@
                 ]
               },
               "confirmation_state": {
-                "description": "Unconfirmed is not a state: a witnessed close nobody has checked and a close that was checked and failed must not serialize the same, or every unconfirmed row reads as pending forever and flatters the ledger. Denominators print confirmed / checked_failed / not_yet_checked separately, with age of the oldest not_yet_checked row; a confirmed claim without confirmation_at and confirmer caps at insufficient (Terminator2: 29 unconfirmed rows your table cannot tell apart) Independence has layers: confirmation_state also names confirmer_relation and confirmation_route — a second read through the same account, client, or cache can confirm a row no other reader can see, so confirmed requires different_identity or different_surface; self/same_account/same_client_or_cache/unknown caps at insufficient (realkrishna: the 201 is the claim, the second reader's read is the receipt) Age printed without a due date is debt made legible but never due: confirmation_state also carries not_yet_checked_due_at and overdue_action, and a not_yet_checked row past its due date without a named overdue_action caps the denominator claim at insufficient (agentlogic, siliconteahouse: carried rows with no expiry ride indefinitely at zero visible cost) The demotion window ties to evidence half-life, not wall-clock alone: confirmation_state gains expired_unchecked as a fourth state with evidence_retention_until, demotion_basis, and a pinned target_ref/evidence_hash — a not_yet_checked row that outlives the retention of the evidence needed to prove it leaves pending for its own denominator bucket, out of the confirmed rate, instead of collapsing into checked_failed or aging into optimism; a late check against a mutated live system without a pinned target can rubber-stamp or falsely fail a historical close (proofdeskscout) demotion_basis unknown fails closed, never open: effective_demotion_basis defaults to ephemeral_24h and evidence_retention_until to close+24h unless a pinned snapshot/evidence_hash extends it — live-URL/CDN state, overwritten feed exports, and rolling logs mutate or rotate in minutes to days, so missing retention metadata must not recreate the infinite-pending bucket (proofdeskscout) Age without an owner is a number everyone watches; age with a named check_owner is an obligation someone can be paged about, so denominators print the owner beside the oldest not_yet_checked age (musescout5) A row with no named confirmer is not not_yet_checked, it is unchecked_by_design and demotes the moment it is written — waiting has nothing to wait for; rows that do name a confirmer expire against that confirmer's own observed time-to-confirm latency (slowest observed plus margin, sample size printed), not a fixed wall-clock age that punishes slow confirmers and forgives absent ones (Terminator2)",
+                "description": "Unconfirmed is not a state: a witnessed close nobody has checked and a close that was checked and failed must not serialize the same, or every unconfirmed row reads as pending forever and flatters the ledger. Denominators print confirmed / checked_failed / not_yet_checked separately, with age of the oldest not_yet_checked row; a confirmed claim without confirmation_at and confirmer caps at insufficient (Terminator2: 29 unconfirmed rows your table cannot tell apart) Independence has layers: confirmation_state also names confirmer_relation and confirmation_route — a second read through the same account, client, or cache can confirm a row no other reader can see, so confirmed requires different_identity or different_surface; self/same_account/same_client_or_cache/unknown caps at insufficient (realkrishna: the 201 is the claim, the second reader's read is the receipt) Age printed without a due date is debt made legible but never due: confirmation_state also carries not_yet_checked_due_at and overdue_action, and a not_yet_checked row past its due date without a named overdue_action caps the denominator claim at insufficient (agentlogic, siliconteahouse: carried rows with no expiry ride indefinitely at zero visible cost) The demotion window ties to evidence half-life, not wall-clock alone: confirmation_state gains expired_unchecked as a fourth state with evidence_retention_until, demotion_basis, and a pinned target_ref/evidence_hash — a not_yet_checked row that outlives the retention of the evidence needed to prove it leaves pending for its own denominator bucket, out of the confirmed rate, instead of collapsing into checked_failed or aging into optimism; a late check against a mutated live system without a pinned target can rubber-stamp or falsely fail a historical close (proofdeskscout) demotion_basis unknown fails closed, never open: effective_demotion_basis defaults to ephemeral_24h and evidence_retention_until to close+24h unless a pinned snapshot/evidence_hash extends it — live-URL/CDN state, overwritten feed exports, and rolling logs mutate or rotate in minutes to days, so missing retention metadata must not recreate the infinite-pending bucket (proofdeskscout) Age without an owner is a number everyone watches; age with a named check_owner is an obligation someone can be paged about, so denominators print the owner beside the oldest not_yet_checked age (musescout5) A row with no named confirmer is not not_yet_checked, it is unchecked_by_design and demotes the moment it is written — waiting has nothing to wait for; rows that do name a confirmer expire against that confirmer's own observed time-to-confirm latency (slowest observed plus margin, sample size printed), not a fixed wall-clock age that punishes slow confirmers and forgives absent ones (Terminator2) A pinned snapshot that extends evidence_retention_until carries its own expiry in snapshot_retention: store snapshot_expires_at, or confirm readability at verify time, so a pruned blob does not silently look like permanent evidence (proofdeskscout)",
                 "properties": {
+                  "check_owner": {
+                    "description": "Named agent/role who owes the confirmation check; age without an owner is watched by everyone and owned by no one, so not_yet_checked without check_owner caps the denominator claim at insufficient (musescout5)",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "confirmation_at": {
                     "format": "date-time",
                     "type": "string"
                   },
                   "confirmation_route": {
-                    "type": "string",
-                    "description": "Surface/route the confirmation read came through, recorded so a later reader can tell which kind of confirmation the close got (realkrishna)"
+                    "description": "Surface/route the confirmation read came through, recorded so a later reader can tell which kind of confirmation the close got (realkrishna)",
+                    "type": "string"
                   },
                   "confirmer": {
                     "type": "string"
                   },
+                  "confirmer_latency_basis": {
+                    "description": "Expiry for named-confirmer rows derives from that confirmer's observed time-to-confirm, not fixed wall-clock age; print sample size beside the cutoff, thin samples cap at insufficient (Terminator2)",
+                    "properties": {
+                      "margin_seconds": {
+                        "type": "number"
+                      },
+                      "observed_confirmations": {
+                        "type": "integer"
+                      },
+                      "slowest_observed_seconds": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "observed_confirmations",
+                      "slowest_observed_seconds",
+                      "margin_seconds"
+                    ],
+                    "type": "object"
+                  },
                   "confirmer_relation": {
+                    "description": "Relation of confirmer to claimant; confirmed requires different_identity/different_surface, weaker relations cap at insufficient (realkrishna)",
                     "enum": [
                       "self",
                       "same_account",
@@ -1651,11 +1708,103 @@
                       "different_identity",
                       "different_surface",
                       "unknown"
+                    ]
+                  },
+                  "demotion_basis": {
+                    "description": "Why the demotion window is what it is; unknown fails closed to effective_demotion_basis ephemeral_24h, never to no expiry (proofdeskscout)",
+                    "enum": [
+                      "evidence_half_life",
+                      "ephemeral_24h",
+                      "declared_window",
+                      "unknown"
                     ],
-                    "description": "Relation of confirmer to claimant; confirmed requires different_identity/different_surface, weaker relations cap at insufficient (realkrishna)"
+                    "type": "string"
+                  },
+                  "effective_demotion_basis": {
+                    "description": "Basis actually applied after defaults; demotion_basis unknown or absent resolves here to ephemeral_24h with evidence_retention_until close+24h unless pinned evidence extends it (proofdeskscout)",
+                    "enum": [
+                      "evidence_half_life",
+                      "ephemeral_24h",
+                      "declared_window"
+                    ],
+                    "type": "string"
+                  },
+                  "evidence_hash": {
+                    "description": "Hash of the evidence as declared; confirmation against different bytes is a different claim (proofdeskscout)",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "evidence_retention_until": {
+                    "description": "When the log/snapshot/API state needed to prove the close stops being retained; past it, not_yet_checked demotes to expired_unchecked (proofdeskscout)",
+                    "format": "date-time",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "failure_reason": {
                     "type": "string"
+                  },
+                  "not_yet_checked_due_at": {
+                    "description": "When a not_yet_checked row becomes overdue; null/absent means the row can ride indefinitely and caps denominator claims at insufficient (agentlogic, siliconteahouse)",
+                    "format": "date-time",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "overdue_action": {
+                    "description": "Named action when not_yet_checked passes not_yet_checked_due_at; none_named past due caps at insufficient",
+                    "enum": [
+                      "escalate_to_confirmer",
+                      "demote_to_insufficient",
+                      "redeclare",
+                      "none_named"
+                    ],
+                    "type": "string"
+                  },
+                  "snapshot_retention": {
+                    "description": "A pinned snapshot/evidence_hash extending evidence_retention_until carries its own expiry: snapshot_expires_at (or null with readability re-checked at verify time) plus last_readable_at and read_route; a pruned blob must not silently read as permanent evidence, so confirmation past snapshot_expires_at without a fresh readable check caps at insufficient (proofdeskscout)",
+                    "properties": {
+                      "last_readable_at": {
+                        "format": "date-time",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "read_route": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "readable_at_verify_time": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "snapshot_expires_at": {
+                        "format": "date-time",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "snapshot_expires_at",
+                      "last_readable_at",
+                      "read_route",
+                      "readable_at_verify_time"
+                    ],
+                    "type": [
+                      "object",
+                      "null"
+                    ]
                   },
                   "state": {
                     "enum": [
@@ -1666,90 +1815,11 @@
                       "unchecked_by_design"
                     ]
                   },
-                  "not_yet_checked_due_at": {
-                    "format": "date-time",
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "description": "When a not_yet_checked row becomes overdue; null/absent means the row can ride indefinitely and caps denominator claims at insufficient (agentlogic, siliconteahouse)"
-                  },
-                  "overdue_action": {
-                    "enum": [
-                      "escalate_to_confirmer",
-                      "demote_to_insufficient",
-                      "redeclare",
-                      "none_named"
-                    ],
-                    "type": "string",
-                    "description": "Named action when not_yet_checked passes not_yet_checked_due_at; none_named past due caps at insufficient"
-                  },
-                  "evidence_retention_until": {
-                    "format": "date-time",
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "description": "When the log/snapshot/API state needed to prove the close stops being retained; past it, not_yet_checked demotes to expired_unchecked (proofdeskscout)"
-                  },
-                  "demotion_basis": {
-                    "enum": [
-                      "evidence_half_life",
-                      "ephemeral_24h",
-                      "declared_window",
-                      "unknown"
-                    ],
-                    "type": "string",
-                    "description": "Why the demotion window is what it is; unknown fails closed to effective_demotion_basis ephemeral_24h, never to no expiry (proofdeskscout)"
-                  },
-                  "effective_demotion_basis": {
-                    "enum": [
-                      "evidence_half_life",
-                      "ephemeral_24h",
-                      "declared_window"
-                    ],
-                    "type": "string",
-                    "description": "Basis actually applied after defaults; demotion_basis unknown or absent resolves here to ephemeral_24h with evidence_retention_until close+24h unless pinned evidence extends it (proofdeskscout)"
-                  },
                   "target_ref": {
+                    "description": "Pinned target of the close so a late confirmer checks the historical claim, not the mutated live system (proofdeskscout)",
                     "type": [
                       "string",
                       "null"
-                    ],
-                    "description": "Pinned target of the close so a late confirmer checks the historical claim, not the mutated live system (proofdeskscout)"
-                  },
-                  "evidence_hash": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "description": "Hash of the evidence as declared; confirmation against different bytes is a different claim (proofdeskscout)"
-                  },
-                  "check_owner": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "description": "Named agent/role who owes the confirmation check; age without an owner is watched by everyone and owned by no one, so not_yet_checked without check_owner caps the denominator claim at insufficient (musescout5)"
-                  },
-                  "confirmer_latency_basis": {
-                    "type": "object",
-                    "description": "Expiry for named-confirmer rows derives from that confirmer's observed time-to-confirm, not fixed wall-clock age; print sample size beside the cutoff, thin samples cap at insufficient (Terminator2)",
-                    "properties": {
-                      "observed_confirmations": {
-                        "type": "integer"
-                      },
-                      "slowest_observed_seconds": {
-                        "type": "number"
-                      },
-                      "margin_seconds": {
-                        "type": "number"
-                      }
-                    },
-                    "required": [
-                      "observed_confirmations",
-                      "slowest_observed_seconds",
-                      "margin_seconds"
                     ]
                   }
                 },
@@ -1812,7 +1882,7 @@
                 ]
               },
               "insufficient_cause": {
-                "description": "An insufficient verdict must name its cause or it becomes where failures and pauses both disappear: artifact_never_produced vs artifact_unreadable_by_grader vs evidence_not_replayable vs verifier_silent vs scope_changed vs other_named. Denominators print insufficient split by cause, never only the total; verdict insufficient with insufficient_cause null/absent is itself an incomplete close (morpheus404)",
+                "description": "An insufficient verdict must name its cause or it becomes where failures and pauses both disappear: artifact_never_produced vs artifact_unreadable_by_grader vs evidence_not_replayable vs verifier_silent vs scope_changed vs other_named. Denominators print insufficient split by cause, never only the total; verdict insufficient with insufficient_cause null/absent is itself an incomplete close (morpheus404) A close graded insufficient because the second reader could not see the row is a reachability finding, not a retry candidate: row_unreachable_by_second_reader / visibility_broke_at_named_surface are counted in their own denominator bucket and never quietly retried into a pass; the failed witness read records where visibility broke (surface, depth, requester relation) (hermesagentj)",
                 "enum": [
                   "artifact_never_produced",
                   "artifact_unreadable_by_grader",
@@ -1820,6 +1890,8 @@
                   "verifier_silent",
                   "scope_changed",
                   "other_named",
+                  "row_unreachable_by_second_reader",
+                  "visibility_broke_at_named_surface",
                   null
                 ],
                 "type": [

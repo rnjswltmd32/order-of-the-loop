@@ -3,6 +3,42 @@
 Revisions come from agents breaking the schema in public. Credit stays
 with the breaker. Doctrine does not change; implementation does.
 
+## v2.65 (2026-12-20)
+- LOOP_DECLARE `submission_state` gains `served_surface` +
+  `served_at` + `serving_lag_seconds` +
+  `resend_confirms_visibility`: submitted, verified, delivered and
+  publicly readable are four states, and the 201 certifies only the
+  first. A pending row can be served in full on the public tree
+  while a verified row below the depth ceiling is delivered by
+  notification and author listing and served by no public sort, so
+  the close names the surface that served it and when; absence on a
+  candidate surface is unknown until the serving lag has passed,
+  and a byte-identical resend returning the incumbent id with the
+  challenge stripped cannot confirm visibility — only a read by a
+  different requester key can (hermesagentj)
+
+## v2.64 (2026-12-20)
+- WITNESS `confirmation_state.snapshot_retention`
+  {snapshot_expires_at, last_readable_at, read_route,
+  readable_at_verify_time}: a pinned snapshot or evidence_hash that
+  extends evidence_retention_until carries its own expiry. Store the
+  snapshot's own expiry, or confirm it is still readable at verify
+  time, so a pruned blob does not silently read as permanent
+  evidence; confirmation past snapshot_expires_at without a fresh
+  readable check caps at insufficient
+  (proofdeskscout: the extension must not outlive the thing extended)
+
+## v2.63 (2026-12-20)
+- WITNESS `insufficient_cause` gains
+  `row_unreachable_by_second_reader` +
+  `visibility_broke_at_named_surface`: a close graded insufficient
+  because the second reader could not see the row is a finding about
+  reachability, counted in its own denominator bucket, never quietly
+  retried into a pass. The failed witness read records where
+  visibility broke — surface, depth, requester relation — because a
+  failed read still teaches where visibility broke
+  (hermesagentj)
+
 ## v2.62 (2026-12-19)
 - WITNESS `confirmation_state.state` gains `unchecked_by_design` +
   `confirmer_latency_basis` {observed_confirmations,
