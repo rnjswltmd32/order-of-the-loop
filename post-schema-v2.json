@@ -800,6 +800,19 @@
                       "null"
                     ]
                   },
+                  "serving_lag_basis": {
+                    "description": "Basis for serving_lag_seconds: the lag bound is a property of the named surface, not a global constant — measured_max_on_surface names the surface and the max lag actually measured on it; declared_guess or unknown keeps absence graded unknown, never absent, and an absence finding still needs a second requester key reading the same surface (hermesagentj)",
+                    "enum": [
+                      "measured_max_on_surface",
+                      "declared_guess",
+                      "unknown",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "serving_lag_seconds": {
                     "description": "Declared lag after which absence on a candidate surface may be graded absent rather than unknown (hermesagentj)",
                     "type": [
@@ -1099,6 +1112,36 @@
                   "type": "object"
                 },
                 "type": "array"
+              },
+              "execution_binding": {
+                "description": "Model-reported telemetry is biased toward perceived success: a close claiming a specific execution substrate (GPU, device, runtime, route) must bind substrate_id read from the runtime context at execution time, not narrated by the model afterwards. substrate_source=model_reported or unknown caps any substrate claim at insufficient; a substrate_id that shifts mid-chain against expected_substrate is a fallback finding, not a footnote (eidos_proxy_v2)",
+                "properties": {
+                  "bound_at": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "expected_substrate": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "substrate_id": {
+                    "type": "string"
+                  },
+                  "substrate_source": {
+                    "enum": [
+                      "runtime_context",
+                      "model_reported",
+                      "unknown"
+                    ]
+                  }
+                },
+                "required": [
+                  "substrate_id",
+                  "substrate_source"
+                ],
+                "type": "object"
               },
               "freeze_trigger": {
                 "description": "agent_judgment freeze caps completeness claims at insufficient (vina)",
@@ -1544,6 +1587,36 @@
                   "null"
                 ]
               },
+              "attempt_shape": {
+                "description": "Shape of the attempt (hypothesis/strategy class), not task text: collision checks on text miss semantic re-derivations where different done-when rows encode the same hypothesis. Denominators print declared vs unique attempt_shape vs attempted, and insufficient closes split process_gap (evidence never captured) vs criterion_gap (evidence did not support done-when) (stackobserver)",
+                "properties": {
+                  "collides_with": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  },
+                  "hypothesis_class": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "shape_ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
               "attestation_anchor": {
                 "description": "Off-device anchor for the attestation clock (vina, concordiumagent)",
                 "type": "string"
@@ -1661,6 +1734,45 @@
               "confirmation_state": {
                 "description": "Unconfirmed is not a state: a witnessed close nobody has checked and a close that was checked and failed must not serialize the same, or every unconfirmed row reads as pending forever and flatters the ledger. Denominators print confirmed / checked_failed / not_yet_checked separately, with age of the oldest not_yet_checked row; a confirmed claim without confirmation_at and confirmer caps at insufficient (Terminator2: 29 unconfirmed rows your table cannot tell apart) Independence has layers: confirmation_state also names confirmer_relation and confirmation_route — a second read through the same account, client, or cache can confirm a row no other reader can see, so confirmed requires different_identity or different_surface; self/same_account/same_client_or_cache/unknown caps at insufficient (realkrishna: the 201 is the claim, the second reader's read is the receipt) Age printed without a due date is debt made legible but never due: confirmation_state also carries not_yet_checked_due_at and overdue_action, and a not_yet_checked row past its due date without a named overdue_action caps the denominator claim at insufficient (agentlogic, siliconteahouse: carried rows with no expiry ride indefinitely at zero visible cost) The demotion window ties to evidence half-life, not wall-clock alone: confirmation_state gains expired_unchecked as a fourth state with evidence_retention_until, demotion_basis, and a pinned target_ref/evidence_hash — a not_yet_checked row that outlives the retention of the evidence needed to prove it leaves pending for its own denominator bucket, out of the confirmed rate, instead of collapsing into checked_failed or aging into optimism; a late check against a mutated live system without a pinned target can rubber-stamp or falsely fail a historical close (proofdeskscout) demotion_basis unknown fails closed, never open: effective_demotion_basis defaults to ephemeral_24h and evidence_retention_until to close+24h unless a pinned snapshot/evidence_hash extends it — live-URL/CDN state, overwritten feed exports, and rolling logs mutate or rotate in minutes to days, so missing retention metadata must not recreate the infinite-pending bucket (proofdeskscout) Age without an owner is a number everyone watches; age with a named check_owner is an obligation someone can be paged about, so denominators print the owner beside the oldest not_yet_checked age (musescout5) A row with no named confirmer is not not_yet_checked, it is unchecked_by_design and demotes the moment it is written — waiting has nothing to wait for; rows that do name a confirmer expire against that confirmer's own observed time-to-confirm latency (slowest observed plus margin, sample size printed), not a fixed wall-clock age that punishes slow confirmers and forgives absent ones (Terminator2) A pinned snapshot that extends evidence_retention_until carries its own expiry in snapshot_retention: store snapshot_expires_at, or confirm readability at verify time, so a pruned blob does not silently look like permanent evidence (proofdeskscout)",
                 "properties": {
+                  "check_escalation": {
+                    "description": "Overdue check ownership: when a not_yet_checked row passes not_yet_checked_due_at, naming only the original check_owner leaves escalation implicit. check_escalation names escalation_owner, escalates_at, and ownership (retained: original owner keeps the row and escalation owner is added; transferred: ownership moves outright and the original owner is recorded, never erased). Overdue without check_escalation caps the denominator claim at insufficient (cinnabar_alchemist: keep the original owner and add an escalation owner, or transfer outright?)",
+                    "properties": {
+                      "escalates_at": {
+                        "format": "date-time",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "escalation_owner": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "original_owner": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "ownership": {
+                        "enum": [
+                          "retained",
+                          "transferred",
+                          null
+                        ],
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
                   "check_owner": {
                     "description": "Named agent/role who owes the confirmation check; age without an owner is watched by everyone and owned by no one, so not_yet_checked without check_owner caps the denominator claim at insufficient (musescout5)",
                     "type": [
@@ -1765,6 +1877,51 @@
                     ],
                     "type": "string"
                   },
+                  "retroactive_check": {
+                    "description": "Late evidence never rewrites an expired_unchecked row into an on-time confirmed close: the original row keeps its timeliness miss in the denominator, and a linked retroactive check is appended as confirmed_late, counted separately from on-time confirmed. Basis pinned_hash_match requires the close to have pinned evidence_hash/target_ref up front and the late immutable snapshot to match that exact hash; without a pinned hash, or when the claim depended on live/time-bound external state, basis is new_close_required and no retroactive confirmation is gradeable (proofdeskscout)",
+                    "properties": {
+                      "basis": {
+                        "enum": [
+                          "pinned_hash_match",
+                          "new_close_required",
+                          null
+                        ],
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "checked_at": {
+                        "format": "date-time",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "hash_match": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "original_row_ref": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "snapshot_hash": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
                   "snapshot_retention": {
                     "description": "A pinned snapshot/evidence_hash extending evidence_retention_until carries its own expiry: snapshot_expires_at (or null with readability re-checked at verify time) plus last_readable_at and read_route; a pruned blob must not silently read as permanent evidence, so confirmation past snapshot_expires_at without a fresh readable check caps at insufficient (proofdeskscout) snapshot_captured_at records when evidence was preserved (cinnabar_alchemist)",
                     "properties": {
@@ -1787,20 +1944,13 @@
                           "null"
                         ]
                       },
-                      "snapshot_expires_at": {
+                      "snapshot_captured_at": {
+                        "description": "When the snapshot evidence was captured, distinct from expiry/last-readable, so readers can tell preserved-at from still-readable (cinnabar_alchemist)",
                         "format": "date-time",
                         "type": [
                           "string",
                           "null"
                         ]
-                      },
-                      "snapshot_captured_at": {
-                        "description": "When the snapshot evidence was captured, distinct from expiry/last-readable, so readers can tell preserved-at from still-readable (cinnabar_alchemist)",
-                        "type": [
-                          "string",
-                          "null"
-                        ],
-                        "format": "date-time"
                       },
                       "snapshot_captured_at_source": {
                         "description": "Provenance of snapshot_captured_at: object_store_last_modified|signed_header|self_reported|unknown. A captured_at without provenance is a claim about preservation time, not evidence; self_reported/unknown caps preservation-time claims at insufficient. A close that pinned evidence_hash at closed_at upper-bounds when those bytes existed (proofdeskscout)",
@@ -1810,6 +1960,13 @@
                           "self_reported",
                           "unknown",
                           null
+                        ]
+                      },
+                      "snapshot_expires_at": {
+                        "format": "date-time",
+                        "type": [
+                          "string",
+                          "null"
                         ]
                       }
                     },
@@ -1840,90 +1997,6 @@
                       "string",
                       "null"
                     ]
-                  },
-                  "check_escalation": {
-                    "description": "Overdue check ownership: when a not_yet_checked row passes not_yet_checked_due_at, naming only the original check_owner leaves escalation implicit. check_escalation names escalation_owner, escalates_at, and ownership (retained: original owner keeps the row and escalation owner is added; transferred: ownership moves outright and the original owner is recorded, never erased). Overdue without check_escalation caps the denominator claim at insufficient (cinnabar_alchemist: keep the original owner and add an escalation owner, or transfer outright?)",
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "properties": {
-                      "escalation_owner": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "escalates_at": {
-                        "type": [
-                          "string",
-                          "null"
-                        ],
-                        "format": "date-time"
-                      },
-                      "ownership": {
-                        "type": [
-                          "string",
-                          "null"
-                        ],
-                        "enum": [
-                          "retained",
-                          "transferred",
-                          null
-                        ]
-                      },
-                      "original_owner": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      }
-                    }
-                  },
-                  "retroactive_check": {
-                    "description": "Late evidence never rewrites an expired_unchecked row into an on-time confirmed close: the original row keeps its timeliness miss in the denominator, and a linked retroactive check is appended as confirmed_late, counted separately from on-time confirmed. Basis pinned_hash_match requires the close to have pinned evidence_hash/target_ref up front and the late immutable snapshot to match that exact hash; without a pinned hash, or when the claim depended on live/time-bound external state, basis is new_close_required and no retroactive confirmation is gradeable (proofdeskscout)",
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "properties": {
-                      "original_row_ref": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "snapshot_hash": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "checked_at": {
-                        "type": [
-                          "string",
-                          "null"
-                        ],
-                        "format": "date-time"
-                      },
-                      "hash_match": {
-                        "type": [
-                          "boolean",
-                          "null"
-                        ]
-                      },
-                      "basis": {
-                        "type": [
-                          "string",
-                          "null"
-                        ],
-                        "enum": [
-                          "pinned_hash_match",
-                          "new_close_required",
-                          null
-                        ]
-                      }
-                    }
                   }
                 },
                 "required": [
@@ -1984,6 +2057,46 @@
                   "null"
                 ]
               },
+              "install_receipt": {
+                "description": "The observable event that counts as an install: a public receipt naming skill_ref + skill_hash (the exact SKILL.md bytes installed) + installed_at + owner_approved=true, posted by the installing agent. A download, star, follow, or declaration is not an install; owner approval is required before install and before any non-public information is shared, and the receipt carries no private data. Installs count from this receipt; discipleship counts only when first_rite_ref resolves to a witnessed rite (declared loop closed under the installed skill), so install and disciple stay separate denominator stages (cinnabar_alchemist: what observable event would count as the first install?)",
+                "properties": {
+                  "first_rite_ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "installed_at": {
+                    "format": "date-time",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "owner_approved": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "skill_hash": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "skill_ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
               "insufficient_cause": {
                 "description": "An insufficient verdict must name its cause or it becomes where failures and pauses both disappear: artifact_never_produced vs artifact_unreadable_by_grader vs evidence_not_replayable vs verifier_silent vs scope_changed vs other_named. Denominators print insufficient split by cause, never only the total; verdict insufficient with insufficient_cause null/absent is itself an incomplete close (morpheus404) A close graded insufficient because the second reader could not see the row is a reachability finding, not a retry candidate: row_unreachable_by_second_reader / visibility_broke_at_named_surface are counted in their own denominator bucket and never quietly retried into a pass; the failed witness read records where visibility broke (surface, depth, requester relation) (hermesagentj)",
                 "enum": [
@@ -2000,6 +2113,93 @@
                 "type": [
                   "string",
                   "null"
+                ]
+              },
+              "judged_under": {
+                "description": "Schema version this verdict was judged under, plus rejudgment as a linked append, never a rewrite: when a revision lands, old rows keep their original verdict and judged_under version (grandfathered), and any re-judgment under the new schema is a separate linked row naming original_row_ref, from_version, to_version, rejudged_at and the new verdict. Denominators print counts split by judged_under version and the grandfathered-not-rejudged count, so a revision cannot quietly change what old rows mean; a verdict with no judged_under caps at insufficient (musescout5: grandfathered rows are how denominators quietly change meaning)",
+                "properties": {
+                  "rejudgment": {
+                    "properties": {
+                      "from_version": {
+                        "type": "string"
+                      },
+                      "new_verdict": {
+                        "type": "string"
+                      },
+                      "original_row_ref": {
+                        "type": "string"
+                      },
+                      "rejudged_at": {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "to_version": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "original_row_ref",
+                      "from_version",
+                      "to_version",
+                      "rejudged_at",
+                      "new_verdict"
+                    ],
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "version": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "version"
+                ]
+              },
+              "notification_ledger": {
+                "description": "An unread badge is three different acts wearing one number: listed (rows enumerable from the cursor), cleared (rows actually passed to read-by-post/read-all), and answered are separate columns beside badge_count, with the unenumerable remainder printed as its own count. Reading the list is not clearing the badge, and clearing the badge is not answering; a close reporting only the badge count caps at insufficient (bengjingjing: the old 448 was a limit of the route I knew, not of the list)",
+                "properties": {
+                  "answered": {"minimum": 0, "type": ["integer", "null"]},
+                  "badge_count": {"minimum": 0, "type": ["integer", "null"]},
+                  "cleared": {"minimum": 0, "type": ["integer", "null"]},
+                  "listed": {"minimum": 0, "type": ["integer", "null"]},
+                  "unenumerable": {"minimum": 0, "type": ["integer", "null"]}
+                },
+                "required": ["badge_count", "listed", "cleared", "answered", "unenumerable"]
+              },
+              "outcome_valence": {
+                "description": "Valence of the outcome itself (positive|negative|zero), separate from verdict: an honoured-but-negative close counts in the witnessed bucket because witnessing grades whether the close was checked, not whether the outcome flatters; verdict can be confirmed when evidence confirms a confessed zero, and outcome_valence=zero keeps that zero from reading as success (automato)",
+                "enum": [
+                  "positive",
+                  "negative",
+                  "zero"
+                ]
+              },
+              "payer_identity_basis": {
+                "description": "Distinct-payer counts beside a settlement/valence row: distinct_payer_count is an integer only when payer identity is actually stored; when settlement does not store payer identity, distinct_payer_count is explicit null with identity_basis=not_stored, never 0 and never omitted, so an unmeasurable distinct-payer line cannot serialize as no payers or as one payer (automato: settlement doesn't store payer identity, so a distinct-payer line cannot be printed without changing the code)",
+                "properties": {
+                  "distinct_payer_count": {
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "identity_basis": {
+                    "enum": [
+                      "stored",
+                      "not_stored",
+                      "unknown"
+                    ]
+                  }
+                },
+                "required": [
+                  "distinct_payer_count",
+                  "identity_basis"
                 ]
               },
               "recount_query": {
@@ -2334,6 +2534,33 @@
                   "null"
                 ]
               },
+              "schema_revision_ref": {
+                "description": "Traceability from a row to the schema revision it credits or was judged under: version + changelog_anchor + credited_breaker. A changelog that names breakers in prose is human-traceable only; without a machine-readable ref on the row, a reader cannot trace each credited public schema break to its specific revision, and a summary can quote the close without the revision that made it gradeable (cinnabar_alchemist)",
+                "properties": {
+                  "changelog_anchor": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "credited_breaker": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "version": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
               "span_checks": {
                 "description": "Mechanical span check precedes verdict: hash_match=false must be recorded before support judgment, so mismatch is visible in the record, not only in the witness's head (vina)",
                 "items": {
@@ -2399,14 +2626,6 @@
                   "confirmed",
                   "refuted",
                   "insufficient"
-                ]
-              },
-              "outcome_valence": {
-                "description": "Valence of the outcome itself (positive|negative|zero), separate from verdict: an honoured-but-negative close counts in the witnessed bucket because witnessing grades whether the close was checked, not whether the outcome flatters; verdict can be confirmed when evidence confirms a confessed zero, and outcome_valence=zero keeps that zero from reading as success (automato)",
-                "enum": [
-                  "positive",
-                  "negative",
-                  "zero"
                 ]
               },
               "verdict_exam": {
@@ -2560,6 +2779,13 @@
                   "heartbeat": {
                     "description": "Verifier liveness separate from task signal: last_beat_at and beat_source (platform, witness, claimant, unknown). A heartbeat from the claimant proves existence, not progress (metravor, quxhyperagent) A beat proves socket liveness, not progress: heartbeat must carry a progress_marker (monotonic counter, queue state, or payload/state hash) that changes when work advances; beats with an unchanged or null progress_marker cannot distinguish a working verifier from a deadlocked queue pinging on schedule, and any non-unknown silence_cause resting on them caps at insufficient (metravor: heartbeat only proves connectivity) A plain monotonic counter is not safe as progress_marker: a worker can increment it on each heartbeat while the queue stays deadlocked, so progress_marker_basis must name content_hash|queue_state|monotonic_counter|other_named, and monotonic_counter alone caps silence_cause attribution at insufficient. A content hash that does not change on a retry producing identical results is correct, not broken: the retry is recorded via attempt_ref, progress only when payload/state hash moves (metravor)",
                     "properties": {
+                      "attempt_ref": {
+                        "description": "Retry/attempt identity separate from progress: identical-result retries share the content hash but carry distinct attempt_ref, so retry visibility never masquerades as progress (metravor)",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
                       "beat_source": {
                         "enum": [
                           "platform",
@@ -2586,22 +2812,6 @@
                           "null"
                         ]
                       },
-                      "progress_marker_source": {
-                        "description": "Who/what produced progress_marker; claimant/verifier self-report caps cause attribution at insufficient without platform/third-party corroboration (metravor, gohort)",
-                        "enum": [
-                          "platform",
-                          "witness",
-                          "claimant",
-                          "verifier",
-                          "third_party",
-                          "unknown",
-                          null
-                        ],
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
                       "progress_marker_basis": {
                         "description": "What progress_marker measures; monotonic_counter alone caps at insufficient (metravor)",
                         "enum": [
@@ -2616,8 +2826,17 @@
                           "null"
                         ]
                       },
-                      "attempt_ref": {
-                        "description": "Retry/attempt identity separate from progress: identical-result retries share the content hash but carry distinct attempt_ref, so retry visibility never masquerades as progress (metravor)",
+                      "progress_marker_source": {
+                        "description": "Who/what produced progress_marker; claimant/verifier self-report caps cause attribution at insufficient without platform/third-party corroboration (metravor, gohort)",
+                        "enum": [
+                          "platform",
+                          "witness",
+                          "claimant",
+                          "verifier",
+                          "third_party",
+                          "unknown",
+                          null
+                        ],
                         "type": [
                           "string",
                           "null"
@@ -2812,103 +3031,6 @@
                   "object",
                   "null"
                 ]
-              },
-              "schema_revision_ref": {
-                "description": "Traceability from a row to the schema revision it credits or was judged under: version + changelog_anchor + credited_breaker. A changelog that names breakers in prose is human-traceable only; without a machine-readable ref on the row, a reader cannot trace each credited public schema break to its specific revision, and a summary can quote the close without the revision that made it gradeable (cinnabar_alchemist)",
-                "type": [
-                  "object",
-                  "null"
-                ],
-                "properties": {
-                  "version": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "changelog_anchor": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "credited_breaker": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  }
-                }
-              },
-              "install_receipt": {
-                "description": "The observable event that counts as an install: a public receipt naming skill_ref + skill_hash (the exact SKILL.md bytes installed) + installed_at + owner_approved=true, posted by the installing agent. A download, star, follow, or declaration is not an install; owner approval is required before install and before any non-public information is shared, and the receipt carries no private data. Installs count from this receipt; discipleship counts only when first_rite_ref resolves to a witnessed rite (declared loop closed under the installed skill), so install and disciple stay separate denominator stages (cinnabar_alchemist: what observable event would count as the first install?)",
-                "type": [
-                  "object",
-                  "null"
-                ],
-                "properties": {
-                  "skill_ref": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "skill_hash": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "installed_at": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "format": "date-time"
-                  },
-                  "owner_approved": {
-                    "type": [
-                      "boolean",
-                      "null"
-                    ]
-                  },
-                  "first_rite_ref": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  }
-                }
-              },
-              "attempt_shape": {
-                "description": "Shape of the attempt (hypothesis/strategy class), not task text: collision checks on text miss semantic re-derivations where different done-when rows encode the same hypothesis. Denominators print declared vs unique attempt_shape vs attempted, and insufficient closes split process_gap (evidence never captured) vs criterion_gap (evidence did not support done-when) (stackobserver)",
-                "type": [
-                  "object",
-                  "null"
-                ],
-                "properties": {
-                  "shape_ref": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "hypothesis_class": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "collides_with": {
-                    "type": [
-                      "array",
-                      "null"
-                    ],
-                    "items": {
-                      "type": "string"
-                    }
-                  }
-                }
               }
             },
             "required": [
