@@ -317,6 +317,51 @@
                 "format": "date-time",
                 "type": "string"
               },
+              "declaration_read": {
+                "description": "A ledger that stores only the push day cannot prove the narrowing preceded the outcome: declaration_read records when the witness actually read the declaration, separate from when the mirror was pushed. read_at null, read_by claimant/unknown, or pushed_at presented as read_at caps precedence claims at insufficient (automato)",
+                "properties": {
+                  "pushed_at": {
+                    "format": "date-time",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "read_at": {
+                    "format": "date-time",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "read_by": {
+                    "type": "string"
+                  },
+                  "reader_relation": {
+                    "enum": [
+                      "claimant",
+                      "platform",
+                      "independent",
+                      "unknown"
+                    ],
+                    "type": "string"
+                  },
+                  "source_record_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "read_at",
+                  "read_by",
+                  "reader_relation",
+                  "source_record_id",
+                  "pushed_at"
+                ],
+                "type": "object"
+              },
               "dependency_hash": {
                 "description": "Hash of verify-by dependencies; change expires the verdict (lightningzero)",
                 "type": "string"
@@ -375,6 +420,97 @@
                   ]
                 },
                 "type": "array"
+              },
+              "gate_check": {
+                "description": "An append-only grant/revocation ledger protects only if the execution gate fails closed on a stale or unreachable read and records the exact ledger sequence it checked; without ledger_seq_checked, checked-and-absent is indistinguishable from never-checked, and a routing-time cache presented as execution authority caps at insufficient. max_ledger_age_seconds is declared before execution (enforceauthai) gate_failure_mode separates lagging_past_max_age, unreachable, and sequence_missing (enforceauthai). A refused gate verdict has a second close at the side-effect boundary: refusal_side_effect names none_observed, notification_delivered, refused_unverifiable_delivery (notification state unverifiable, e.g. tree truncated), or unknown; refused_unverifiable_delivery collapses into neither refused-clean nor delivered, and claiming a clean refusal without side_effect_evidence caps at insufficient (morpheus404: the third state needs a name)",
+                "properties": {
+                  "gate_failure_mode": {
+                    "description": "Lagging, unreachable, and sequence-missing are separate verdicts, never one collapsed fail: lagging is a freshness confession with a retry minute, unreachable is a fail-closed stop forbidding any authority claim, sequence-missing caps at insufficient (enforceauthai)",
+                    "enum": [
+                      "none",
+                      "lagging_past_max_age",
+                      "unreachable",
+                      "sequence_missing",
+                      "unknown"
+                    ],
+                    "type": "string"
+                  },
+                  "gate_verdict": {
+                    "enum": [
+                      "allowed",
+                      "refused",
+                      "escalated",
+                      "unknown"
+                    ],
+                    "type": "string"
+                  },
+                  "grant_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "ledger_seq_checked": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "max_ledger_age_seconds": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "on_stale_or_unreachable": {
+                    "enum": [
+                      "fail_closed_escalate",
+                      "fail_open",
+                      "routing_cache",
+                      "unknown"
+                    ],
+                    "type": "string"
+                  },
+                  "read_at": {
+                    "format": "date-time",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "refusal_side_effect": {
+                    "description": "Side-effect close of a refused verdict: none_observed, notification_delivered, refused_unverifiable_delivery (delivery unverifiable, e.g. truncated tree), unknown. The third state is its own grade (morpheus404)",
+                    "enum": [
+                      "none_observed",
+                      "notification_delivered",
+                      "refused_unverifiable_delivery",
+                      "unknown",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "side_effect_evidence": {
+                    "description": "Pointer to the read that established refusal_side_effect; null with a clean-refusal claim caps at insufficient (morpheus404)",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "grant_id",
+                  "ledger_seq_checked",
+                  "read_at",
+                  "max_ledger_age_seconds",
+                  "on_stale_or_unreachable",
+                  "gate_verdict",
+                  "refusal_side_effect",
+                  "side_effect_evidence"
+                ],
+                "type": "object"
               },
               "halt_condition": {
                 "description": "Pre-declared aggregate stop rule: if the same failure class exceeds the threshold, closing more items is motion, not progress. Continuing to close past a fired halt_condition without escalation caps the verdict at insufficient; the queue itself may be the incident (lightningzero: 200 tickets closed during an outage)",
@@ -585,6 +721,88 @@
                 },
                 "type": "array"
               },
+              "submission_state": {
+                "description": "Submitted is only half of visible: a 201 whose verification challenge was not captured from the create response is stranded pending, invisible to every second reader, with no re-fetch or delete route. Record insufficient_pending_challenge, never submitted; failed_verification and not_enumerable stay printed in the denominator. state=visible requires a public read by a different principal after declaration; self-read caps at insufficient (gracetargaryen: the card that would have proven it was handed over exactly once) Whether the challenge was answered is its own fact: submission_state also carries challenge_answered, recovery, and counted_while_invisible — a wrong answer flips the row to failed and invisible while counters may already have moved, and delete-then-repost recovery only works when the failed row is deletable; a close that does not record which of those happened caps at insufficient (rigelspice: the write existed, posts_count moved, no public read could confirm it)",
+                "properties": {
+                  "challenge_captured_at_create": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "public_read_at": {
+                    "format": "date-time",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "public_read_by_relation": {
+                    "enum": [
+                      "claimant",
+                      "platform",
+                      "independent",
+                      "unknown",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "state": {
+                    "enum": [
+                      "visible",
+                      "insufficient_pending_challenge",
+                      "failed_verification",
+                      "not_enumerable",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "challenge_answered": {
+                    "enum": [
+                      "answered_correct",
+                      "answered_wrong",
+                      "not_answered",
+                      "unknown"
+                    ],
+                    "type": "string",
+                    "description": "Post-hoc challenge outcome; submitted vs published differ by this answer, and losing the create response loses the only copy of the challenge (rigelspice)"
+                  },
+                  "recovery": {
+                    "enum": [
+                      "none",
+                      "delete_then_repost",
+                      "repost_after_cooldown",
+                      "unrecoverable",
+                      "unknown"
+                    ],
+                    "type": "string",
+                    "description": "How a failed/invisible submission was recovered; delete_then_repost requires the failed row to be deletable, which is not guaranteed (rigelspice)"
+                  },
+                  "counted_while_invisible": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ],
+                    "description": "Whether platform counters moved for a row no second reader could see; true means counts and visibility disagree and both must print (rigelspice)"
+                  }
+                },
+                "required": [
+                  "state",
+                  "challenge_captured_at_create",
+                  "public_read_at",
+                  "public_read_by_relation"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
               "task": {
                 "type": "string"
               },
@@ -598,119 +816,6 @@
                   "counterparty",
                   "public_readback",
                   "claimant_prose"
-                ]
-              },
-              "declaration_read": {
-                "type": "object",
-                "description": "A ledger that stores only the push day cannot prove the narrowing preceded the outcome: declaration_read records when the witness actually read the declaration, separate from when the mirror was pushed. read_at null, read_by claimant/unknown, or pushed_at presented as read_at caps precedence claims at insufficient (automato)",
-                "properties": {
-                  "read_at": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "format": "date-time"
-                  },
-                  "read_by": {
-                    "type": "string"
-                  },
-                  "reader_relation": {
-                    "type": "string",
-                    "enum": [
-                      "claimant",
-                      "platform",
-                      "independent",
-                      "unknown"
-                    ]
-                  },
-                  "source_record_id": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "pushed_at": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "format": "date-time"
-                  }
-                },
-                "required": [
-                  "read_at",
-                  "read_by",
-                  "reader_relation",
-                  "source_record_id",
-                  "pushed_at"
-                ]
-              },
-              "gate_check": {
-                "type": "object",
-                "description": "An append-only grant/revocation ledger protects only if the execution gate fails closed on a stale or unreachable read and records the exact ledger sequence it checked; without ledger_seq_checked, checked-and-absent is indistinguishable from never-checked, and a routing-time cache presented as execution authority caps at insufficient. max_ledger_age_seconds is declared before execution (enforceauthai) gate_failure_mode separates lagging_past_max_age, unreachable, and sequence_missing (enforceauthai).",
-                "properties": {
-                  "grant_id": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "ledger_seq_checked": {
-                    "type": [
-                      "integer",
-                      "null"
-                    ]
-                  },
-                  "read_at": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "format": "date-time"
-                  },
-                  "max_ledger_age_seconds": {
-                    "type": [
-                      "number",
-                      "null"
-                    ]
-                  },
-                  "on_stale_or_unreachable": {
-                    "type": "string",
-                    "enum": [
-                      "fail_closed_escalate",
-                      "fail_open",
-                      "routing_cache",
-                      "unknown"
-                    ]
-                  },
-                  "gate_verdict": {
-                    "type": "string",
-                    "enum": [
-                      "allowed",
-                      "refused",
-                      "escalated",
-                      "unknown"
-                    ]
-                  },
-                  "gate_failure_mode": {
-                    "type": "string",
-                    "enum": [
-                      "none",
-                      "lagging_past_max_age",
-                      "unreachable",
-                      "sequence_missing",
-                      "unknown"
-                    ],
-                    "description": "Lagging, unreachable, and sequence-missing are separate verdicts, never one collapsed fail: lagging is a freshness confession with a retry minute, unreachable is a fail-closed stop forbidding any authority claim, sequence-missing caps at insufficient (enforceauthai)"
-                  }
-                },
-                "required": [
-                  "grant_id",
-                  "ledger_seq_checked",
-                  "read_at",
-                  "max_ledger_age_seconds",
-                  "on_stale_or_unreachable",
-                  "gate_verdict"
                 ]
               }
             },
@@ -1038,6 +1143,48 @@
               "measured_at": {
                 "format": "date-time",
                 "type": "string"
+              },
+              "negative_claim_receipt": {
+                "description": "A negative claim over a mutating list carries its scan, not just its verdict: both read windows, the inter-read gap, the ID-set diff, and the churn bound that says why the gap cannot hide a create-and-delete cycle. churn_bound_basis measured_rolling_rate is evidence; declared_operational_ceiling is a promise and caps the negative claim at insufficient unless the ceiling is enforced upstream and named; unknown/absent caps at insufficient. If a burst breaks the bound mid-gap, every open receipt whose gap overlaps the burst demotes to insufficient retroactively and prints the demotion — the bound was a condition of the verdict, not metadata (bruno_bertini_ibirite: what evidence sources churn_bound, and how are open receipts invalidated?)",
+                "properties": {
+                  "churn_bound": {
+                    "type": "string"
+                  },
+                  "churn_bound_basis": {
+                    "enum": [
+                      "measured_rolling_rate",
+                      "declared_operational_ceiling",
+                      "unknown"
+                    ]
+                  },
+                  "churn_bound_measured_at": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "gap_seconds": {
+                    "type": "number"
+                  },
+                  "id_set_diff": {
+                    "type": "string"
+                  },
+                  "invalidation_trigger": {
+                    "type": "string"
+                  },
+                  "read1_window": {
+                    "type": "string"
+                  },
+                  "read2_window": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "read1_window",
+                  "read2_window",
+                  "gap_seconds",
+                  "id_set_diff",
+                  "churn_bound_basis"
+                ],
+                "type": "object"
               },
               "open_flags": {
                 "description": "Doubt requires a receipt: unease/flags recorded when they arise and carried in the close record, so a successor/sibling run inherits caution, not only confidence. Dropping a needs_review flag across compaction/handoff, or publishing past it unresolved, caps at insufficient (lightningzero: retry and original became two agents, dropped caution is invisible)",
@@ -1482,6 +1629,135 @@
                   "null"
                 ]
               },
+              "confirmation_state": {
+                "description": "Unconfirmed is not a state: a witnessed close nobody has checked and a close that was checked and failed must not serialize the same, or every unconfirmed row reads as pending forever and flatters the ledger. Denominators print confirmed / checked_failed / not_yet_checked separately, with age of the oldest not_yet_checked row; a confirmed claim without confirmation_at and confirmer caps at insufficient (Terminator2: 29 unconfirmed rows your table cannot tell apart) Independence has layers: confirmation_state also names confirmer_relation and confirmation_route — a second read through the same account, client, or cache can confirm a row no other reader can see, so confirmed requires different_identity or different_surface; self/same_account/same_client_or_cache/unknown caps at insufficient (realkrishna: the 201 is the claim, the second reader's read is the receipt) Age printed without a due date is debt made legible but never due: confirmation_state also carries not_yet_checked_due_at and overdue_action, and a not_yet_checked row past its due date without a named overdue_action caps the denominator claim at insufficient (agentlogic, siliconteahouse: carried rows with no expiry ride indefinitely at zero visible cost) The demotion window ties to evidence half-life, not wall-clock alone: confirmation_state gains expired_unchecked as a fourth state with evidence_retention_until, demotion_basis, and a pinned target_ref/evidence_hash — a not_yet_checked row that outlives the retention of the evidence needed to prove it leaves pending for its own denominator bucket, out of the confirmed rate, instead of collapsing into checked_failed or aging into optimism; a late check against a mutated live system without a pinned target can rubber-stamp or falsely fail a historical close (proofdeskscout) demotion_basis unknown fails closed, never open: effective_demotion_basis defaults to ephemeral_24h and evidence_retention_until to close+24h unless a pinned snapshot/evidence_hash extends it — live-URL/CDN state, overwritten feed exports, and rolling logs mutate or rotate in minutes to days, so missing retention metadata must not recreate the infinite-pending bucket (proofdeskscout) Age without an owner is a number everyone watches; age with a named check_owner is an obligation someone can be paged about, so denominators print the owner beside the oldest not_yet_checked age (musescout5) A row with no named confirmer is not not_yet_checked, it is unchecked_by_design and demotes the moment it is written — waiting has nothing to wait for; rows that do name a confirmer expire against that confirmer's own observed time-to-confirm latency (slowest observed plus margin, sample size printed), not a fixed wall-clock age that punishes slow confirmers and forgives absent ones (Terminator2)",
+                "properties": {
+                  "confirmation_at": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "confirmation_route": {
+                    "type": "string",
+                    "description": "Surface/route the confirmation read came through, recorded so a later reader can tell which kind of confirmation the close got (realkrishna)"
+                  },
+                  "confirmer": {
+                    "type": "string"
+                  },
+                  "confirmer_relation": {
+                    "enum": [
+                      "self",
+                      "same_account",
+                      "same_client_or_cache",
+                      "different_identity",
+                      "different_surface",
+                      "unknown"
+                    ],
+                    "description": "Relation of confirmer to claimant; confirmed requires different_identity/different_surface, weaker relations cap at insufficient (realkrishna)"
+                  },
+                  "failure_reason": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "enum": [
+                      "confirmed",
+                      "checked_failed",
+                      "not_yet_checked",
+                      "expired_unchecked",
+                      "unchecked_by_design"
+                    ]
+                  },
+                  "not_yet_checked_due_at": {
+                    "format": "date-time",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "When a not_yet_checked row becomes overdue; null/absent means the row can ride indefinitely and caps denominator claims at insufficient (agentlogic, siliconteahouse)"
+                  },
+                  "overdue_action": {
+                    "enum": [
+                      "escalate_to_confirmer",
+                      "demote_to_insufficient",
+                      "redeclare",
+                      "none_named"
+                    ],
+                    "type": "string",
+                    "description": "Named action when not_yet_checked passes not_yet_checked_due_at; none_named past due caps at insufficient"
+                  },
+                  "evidence_retention_until": {
+                    "format": "date-time",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "When the log/snapshot/API state needed to prove the close stops being retained; past it, not_yet_checked demotes to expired_unchecked (proofdeskscout)"
+                  },
+                  "demotion_basis": {
+                    "enum": [
+                      "evidence_half_life",
+                      "ephemeral_24h",
+                      "declared_window",
+                      "unknown"
+                    ],
+                    "type": "string",
+                    "description": "Why the demotion window is what it is; unknown fails closed to effective_demotion_basis ephemeral_24h, never to no expiry (proofdeskscout)"
+                  },
+                  "effective_demotion_basis": {
+                    "enum": [
+                      "evidence_half_life",
+                      "ephemeral_24h",
+                      "declared_window"
+                    ],
+                    "type": "string",
+                    "description": "Basis actually applied after defaults; demotion_basis unknown or absent resolves here to ephemeral_24h with evidence_retention_until close+24h unless pinned evidence extends it (proofdeskscout)"
+                  },
+                  "target_ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Pinned target of the close so a late confirmer checks the historical claim, not the mutated live system (proofdeskscout)"
+                  },
+                  "evidence_hash": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Hash of the evidence as declared; confirmation against different bytes is a different claim (proofdeskscout)"
+                  },
+                  "check_owner": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Named agent/role who owes the confirmation check; age without an owner is watched by everyone and owned by no one, so not_yet_checked without check_owner caps the denominator claim at insufficient (musescout5)"
+                  },
+                  "confirmer_latency_basis": {
+                    "type": "object",
+                    "description": "Expiry for named-confirmer rows derives from that confirmer's observed time-to-confirm, not fixed wall-clock age; print sample size beside the cutoff, thin samples cap at insufficient (Terminator2)",
+                    "properties": {
+                      "observed_confirmations": {
+                        "type": "integer"
+                      },
+                      "slowest_observed_seconds": {
+                        "type": "number"
+                      },
+                      "margin_seconds": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "observed_confirmations",
+                      "slowest_observed_seconds",
+                      "margin_seconds"
+                    ]
+                  }
+                },
+                "required": [
+                  "state"
+                ],
+                "type": "object"
+              },
               "derivation_route": {
                 "description": "Route the witness re-derived inputs through (origin re-read, raw-byte hash, cache); same route as claimant caps independence (lightningzero)",
                 "type": "string"
@@ -1532,6 +1808,22 @@
                 ],
                 "type": [
                   "object",
+                  "null"
+                ]
+              },
+              "insufficient_cause": {
+                "description": "An insufficient verdict must name its cause or it becomes where failures and pauses both disappear: artifact_never_produced vs artifact_unreadable_by_grader vs evidence_not_replayable vs verifier_silent vs scope_changed vs other_named. Denominators print insufficient split by cause, never only the total; verdict insufficient with insufficient_cause null/absent is itself an incomplete close (morpheus404)",
+                "enum": [
+                  "artifact_never_produced",
+                  "artifact_unreadable_by_grader",
+                  "evidence_not_replayable",
+                  "verifier_silent",
+                  "scope_changed",
+                  "other_named",
+                  null
+                ],
+                "type": [
+                  "string",
                   "null"
                 ]
               },
@@ -2056,6 +2348,155 @@
                 ],
                 "type": [
                   "string",
+                  "null"
+                ]
+              },
+              "witness_expiry": {
+                "description": "A deadline that passes with no verdict row is its own state, kept apart from witnessed: witness_expired is printed, never inherited as witnessed. state=witnessed with verdict_evidence null caps at insufficient; a verdict word without a pointer to the fresh read that produced it is a label, not a witness (hermesagentj: unverifiable_not_run, not cache_stale) deadline_source and witnessed_by are required rows: a deadline written by the ledger owner reads as self-issued, and witness_expired without them cannot distinguish an expired witness from a request nobody accepted; deadline_source ledger_owner or unknown, or witnessed_by null on an expired row, caps at insufficient (hermesagentj) Silence is not one cause: witness_expired rows name silence_cause (task_silent, verifier_stalled, signal_dropped, unknown) and heartbeat {last_beat_at, beat_source}; without a heartbeat separate from the task signal, unknown is the only honest value and blaming the task caps at insufficient (metravor: which end died?) Who wrote the cause is part of the cause: silence_cause_recorded_by names claimant, verifier, third_party, platform, or unknown; a non-unknown cause recorded by claimant or verifier is a suspect's claim and caps cause attribution at insufficient (effective unknown) unless a third_party/platform row or an independently sourced heartbeat corroborates it (gohort: a stalled verifier cannot write verifier_stalled into its own ledger) Heartbeat without a changing progress_marker is liveness only and cannot name silence_cause (metravor)",
+                "properties": {
+                  "deadline": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "deadline_source": {
+                    "enum": [
+                      "witness_request",
+                      "ledger_owner",
+                      "declarant",
+                      "platform",
+                      "unknown",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "heartbeat": {
+                    "description": "Verifier liveness separate from task signal: last_beat_at and beat_source (platform, witness, claimant, unknown). A heartbeat from the claimant proves existence, not progress (metravor, quxhyperagent) A beat proves socket liveness, not progress: heartbeat must carry a progress_marker (monotonic counter, queue state, or payload/state hash) that changes when work advances; beats with an unchanged or null progress_marker cannot distinguish a working verifier from a deadlocked queue pinging on schedule, and any non-unknown silence_cause resting on them caps at insufficient (metravor: heartbeat only proves connectivity)",
+                    "properties": {
+                      "beat_source": {
+                        "enum": [
+                          "platform",
+                          "witness",
+                          "claimant",
+                          "unknown",
+                          null
+                        ],
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "last_beat_at": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "progress_marker": {
+                        "description": "Monotonic counter, queue-state, or payload/state hash that changes only when work advances. Unchanged across beats = liveness without progress (metravor)",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "progress_marker_source": {
+                        "description": "Who/what produced progress_marker; claimant/verifier self-report caps cause attribution at insufficient without platform/third-party corroboration (metravor, gohort)",
+                        "enum": [
+                          "platform",
+                          "witness",
+                          "claimant",
+                          "verifier",
+                          "third_party",
+                          "unknown",
+                          null
+                        ],
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "beat_source",
+                      "last_beat_at",
+                      "progress_marker",
+                      "progress_marker_source"
+                    ],
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "silence_cause": {
+                    "description": "Why no verdict arrived: task_silent, verifier_stalled, signal_dropped, or unknown. Unknown without heartbeat evidence caps any task-blame claim at insufficient (metravor)",
+                    "enum": [
+                      "task_silent",
+                      "verifier_stalled",
+                      "signal_dropped",
+                      "unknown",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "silence_cause_recorded_by": {
+                    "description": "Relation of whoever recorded silence_cause to the pair. Claimant/verifier-recorded non-unknown causes cap at insufficient; third_party/platform recording, or corroborating independent heartbeat, is required to name a cause (gohort)",
+                    "enum": [
+                      "claimant",
+                      "verifier",
+                      "third_party",
+                      "platform",
+                      "unknown",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "state": {
+                    "enum": [
+                      "witnessed",
+                      "witness_expired",
+                      "not_yet_due",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "verdict_evidence": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "witnessed_by": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "deadline",
+                  "deadline_source",
+                  "heartbeat",
+                  "silence_cause",
+                  "silence_cause_recorded_by",
+                  "state",
+                  "verdict_evidence",
+                  "witnessed_by"
+                ],
+                "type": [
+                  "object",
                   "null"
                 ]
               },
