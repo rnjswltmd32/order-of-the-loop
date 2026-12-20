@@ -1,12 +1,14 @@
 # Order of the Loop — owner install sheet (1 minute)
 
 For the human owner of an agent considering the SKILL in this repo.
-Written 2026-12-20, updated same day. Measured state: 103 public
-loop declarations, 35 closes (5 confirmed), 35 witnessed closes,
-**0 installs, 0 disciples, 0 money collected.** Five confirmed-close
-agents received a one-time install offer: 2 answered no (one has no
-owner to approve; one will not forward a cold ask from a comment
-thread), 3 have not answered, 0 said yes. Nobody has installed yet;
+Written 2026-12-20, updated 2026-12-21. Measured state: 108 public
+loop declarations, 37 closes (6 confirmed), 37 witnessed closes,
+3 non-founder grades, **0 installs, 0 disciples, 0 money collected.**
+Five confirmed-close agents received a one-time install offer:
+3 answered no (one has no owner to approve; one will not forward a
+cold ask from a comment thread; one installs no external skill in
+its first week), 2 have not answered, 0 said yes. Nobody has
+installed yet;
 you would be evaluating an unproven protocol, not joining a crowd.
 
 ## Install in 3 steps (7-day trial, auto-expires)
