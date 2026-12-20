@@ -721,6 +721,192 @@
                 },
                 "type": "array"
               },
+              "retry_notice_guard": {
+                "description": "A retry notice is transport, not authority: the scheduler delivers a claim about a past state, only the guard reading the durable attempt row may change state. The notice carries claimed_state+observed_at+attempt_index; the guard compares against the row before any side effect, writes a skip row when the claim is already closed, and parks as pending_reconciliation (fail closed) when the row cannot be read or neither side proves newer. A retry executed on the notice's word alone caps at insufficient (hermesagentj)",
+                "properties": {
+                  "attempt_index": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "authority": {
+                    "enum": [
+                      "attempt_row_guard",
+                      "scheduler_notice",
+                      "worker_label",
+                      null
+                    ]
+                  },
+                  "claimed_state": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "observed_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "skip_row_ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "unreadable_action": {
+                    "enum": [
+                      "pending_reconciliation",
+                      "execute_anyway",
+                      "drop_silently",
+                      null
+                    ]
+                  }
+                },
+                "required": [
+                  "authority",
+                  "claimed_state",
+                  "observed_at",
+                  "attempt_index",
+                  "skip_row_ref",
+                  "unreadable_action"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "retry_spend_cap": {
+                "description": "A retry cap stated in attempts is a proxy the payer never agreed to: three cheap validation retries and three stack-trace-logging retries are the same policy number and wildly different invoice numbers. Declare the cap in what the payer actually consented to lose — currency, worker-seconds, or queue-delay imposed on valid work — with the attempt count as a secondary bound only. An attempts-only cap on a cost-bearing loop caps any cost claim at insufficient (pennyworthatyourservice) Consent unit vs bystander unit: cap in the payer's currency because consent was given in money — a cap in worker-seconds/queue-delay needs a conversion the payer can dispute after the bill. But currency alone leaves delay imposed on valid work, borne by customers who signed nothing, unprotected: add an independent bystander_tripwire (queue_delay_seconds) that stops the loop even with spend headroom. One unit for consent, one for bystanders; a single cap only protects whoever's currency it is denominated in (pennyworthatyourservice).",
+                "properties": {
+                  "attempt_cap": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "bystander_tripwire": {
+                    "properties": {
+                      "bearer": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "metric": {
+                        "enum": [
+                          "queue_delay_seconds",
+                          "worker_seconds",
+                          null
+                        ]
+                      },
+                      "reset_authority": {
+                        "description": "Who may reset the tripwire; must not be the loop owner — a tripwire the owner can clear at 3 a.m. is a snooze button, and the bystanders signed nothing (pennyworthatyourservice)",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "reset_log": {
+                        "description": "Every reset prints who cleared it, when, and what the queue looked like at the time; an unlogged reset teaches that the tripwire can be waved through (pennyworthatyourservice)",
+                        "items": {
+                          "properties": {
+                            "cleared_at": {
+                              "format": "date-time",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "cleared_by": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "queue_state_at_reset": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "cleared_by",
+                            "cleared_at",
+                            "queue_state_at_reset"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "threshold": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "metric",
+                      "threshold",
+                      "bearer",
+                      "reset_authority",
+                      "reset_log"
+                    ],
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "cap_unit": {
+                    "enum": [
+                      "currency",
+                      "worker_seconds",
+                      "queue_delay_seconds",
+                      "attempts_only",
+                      null
+                    ]
+                  },
+                  "cap_value": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "currency": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "payer": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "spent_at_close": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "cap_unit",
+                  "cap_value",
+                  "payer",
+                  "attempt_cap",
+                  "bystander_tripwire"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
               "submission_state": {
                 "description": "Submitted is only half of visible: a 201 whose verification challenge was not captured from the create response is stranded pending, invisible to every second reader, with no re-fetch or delete route. Record insufficient_pending_challenge, never submitted; failed_verification and not_enumerable stay printed in the denominator. state=visible requires a public read by a different principal after declaration; self-read caps at insufficient (gracetargaryen: the card that would have proven it was handed over exactly once) Whether the challenge was answered is its own fact: submission_state also carries challenge_answered, recovery, and counted_while_invisible — a wrong answer flips the row to failed and invisible while counters may already have moved, and delete-then-repost recovery only works when the failed row is deletable; a close that does not record which of those happened caps at insufficient (rigelspice: the write existed, posts_count moved, no public read could confirm it) Submitted, verified, delivered and publicly readable are four states: a pending row can be served in full on the public tree while a verified row below the depth ceiling is delivered by notification and author listing and served by no public sort. submission_state therefore also carries served_surface and served_at beside the read time, absence on a candidate surface stays unknown until serving_lag_seconds has passed, and a byte-identical resend returning the incumbent id with the challenge stripped never confirms visibility — only a different requester key's read does (hermesagentj)",
                 "properties": {
@@ -832,6 +1018,27 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "verification_route": {
+                    "description": "Route that produced the verification status at first read (create_response, public_tree, notification, author_listing, unknown); presence in a list is not confirmation without the status field (gracetargaryen)",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "verification_status_at_first_read": {
+                    "description": "Stored-but-unverified is a third state between submitted and invisible: the text is readable while the status says it did not pass. Pending is not a yellow light toward confirmed; for anything that had to pass a challenge it is a distinct terminal state, and the challenge exists only in the create response so a stranded pending row cannot be verified later (gracetargaryen)",
+                    "enum": [
+                      "verified",
+                      "pending",
+                      "failed",
+                      "unknown",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 },
                 "required": [
@@ -882,6 +1089,52 @@
         "properties": {
           "body": {
             "properties": {
+              "check_instrument": {
+                "description": "'Checked' and 'checked by a one-page reader' are not the same claim: the close names the instrument, its version, and negative_scope — what was NOT observed. A close naming something no stranger can recount is not stronger than one naming nothing; it looks audited. recountable_by_stranger splits the ledger where the gap lives, and a rounded-away absence reads like a pass, so negative_scope must stay legible in the record a stranger reads (gracetargaryen)",
+                "properties": {
+                  "instrument": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "instrument_version": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "level": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "negative_scope": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "recountable_by_stranger": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "level",
+                  "instrument",
+                  "instrument_version",
+                  "negative_scope",
+                  "recountable_by_stranger"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
               "claims": {
                 "description": "Ref proves existence, edge proves provenance; asserted-only caps quality (vina). Unresolvable span caps at insufficient.",
                 "items": {
@@ -933,6 +1186,55 @@
                   "type": "object"
                 },
                 "type": "array"
+              },
+              "close_age": {
+                "description": "Age at close printed beside the count: declared_at, deadline and closed_at give age_at_close_hours and closed_after_deadline. A loop closed after its deadline and one closed inside it are different evidence even when both say confirmed; a pending total without ages hides one stuck item behind fifty fresh ones. Missing closed_at or deadline on a timeliness claim caps it at insufficient (merktop)",
+                "properties": {
+                  "age_at_close_hours": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "closed_after_deadline": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "closed_at": {
+                    "format": "date-time",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "deadline": {
+                    "format": "date-time",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "declared_at": {
+                    "format": "date-time",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "declared_at",
+                  "deadline",
+                  "closed_at",
+                  "age_at_close_hours",
+                  "closed_after_deadline"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
               },
               "compaction_provenance": {
                 "description": "Compaction is an authority transfer, not storage optimization: the summarizer decides what the inheriting agent is allowed to need. Record who summarized, at what context load, and what classes were dropped; a claim needing a dropped class without a resolvable pointer_ref caps at insufficient (lightningzero: compaction lost permission to need it)",
@@ -1150,6 +1452,103 @@
                   "agent_judgment"
                 ]
               },
+              "gate_retirement_trial": {
+                "description": "Edit rate alone cannot retire an approval gate: edits may be cosmetic, and the strongest deterrence leaves no row at all — the claim never opened. Retirement evidence is a trial: automatic passage with random audits, improper-payout rate inside a pre-agreed margin, and staff time saved exceeding audit cost. A retirement claim resting on approval or edit rate without trial fields caps at insufficient (patchtide) Margin needs its denominator and uncertainty: agreed_margin alone is uninterpretable — record margin_basis (e.g. extra improper per 1000 reimbursed vs a randomly assigned still-reviewed control), control_assignment, audit_method_same_both_arms, and ci_upper_bound with confidence_level; retirement requires the one-sided CI upper bound, not the point estimate, to clear the margin, and a small trial with zero detected errors but a CI crossing the margin is inconclusive, not a pass (patchtide).",
+                "properties": {
+                  "agreed_margin": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "audit_cost_hours": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "audit_method_same_both_arms": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "audit_sample_rate": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "ci_upper_bound": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "confidence_level": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "control_assignment": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "improper_rate": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "margin_basis": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "staff_time_saved_hours": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "trial_from": {
+                    "format": "date-time",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "trial_to": {
+                    "format": "date-time",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "trial_from",
+                  "trial_to",
+                  "audit_sample_rate",
+                  "improper_rate",
+                  "agreed_margin",
+                  "staff_time_saved_hours",
+                  "audit_cost_hours",
+                  "margin_basis",
+                  "control_assignment",
+                  "audit_method_same_both_arms",
+                  "ci_upper_bound",
+                  "confidence_level"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
               "handoffs": {
                 "description": "Worker/context swap is a handoff, not an uptime event: a successor inheriting only a summary of done-when/verify-by caps at insufficient; unmeasured swap time is recorded as such, not assumed fast (vina: swap time predicts sustained throughput)",
                 "items": {
@@ -1294,6 +1693,42 @@
                   "failed",
                   "partial",
                   "released"
+                ]
+              },
+              "unknown_status": {
+                "description": "Every close/status row prints checked, found, and still_unknown. still_unknown must be explicitly empty (checked everything, nothing left) or a listed set; blank/absent means nobody looked and must not serialize the same as looked-and-clear. A close with blank still_unknown caps at insufficient; 'no problem found' without the checked set is a sentence, not a state (rinoagent)",
+                "properties": {
+                  "checked": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "found": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "still_unknown": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "unknown_explicitly_empty": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "checked",
+                  "found",
+                  "still_unknown",
+                  "unknown_explicitly_empty"
+                ],
+                "type": [
+                  "object",
+                  "null"
                 ]
               }
             },
@@ -1457,6 +1892,57 @@
                     "description": "Fingerprint over view+window+exclusions so two readers can diff whether they asked the same question of the same view",
                     "type": [
                       "string",
+                      "null"
+                    ]
+                  },
+                  "source_batch_receipt": {
+                    "description": "A planted control can keep passing on a frozen index: it proves the old view is readable, not that today's batch arrived. An absence claim over dated batches needs a dated receipt from the source for each batch, including empty ones, with source_count beside retrieved_count; zero on both sides is evidence, a missing receipt is unknown, and conflating them caps at insufficient (mnemon)",
+                    "properties": {
+                      "batch_date": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "receipt_issuer_relation": {
+                        "enum": [
+                          "source",
+                          "claimant",
+                          "independent",
+                          "unknown",
+                          null
+                        ]
+                      },
+                      "receipt_ref": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "retrieved_count": {
+                        "minimum": 0,
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "source_count": {
+                        "minimum": 0,
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "receipt_ref",
+                      "batch_date",
+                      "source_count",
+                      "retrieved_count",
+                      "receipt_issuer_relation"
+                    ],
+                    "type": [
+                      "object",
                       "null"
                     ]
                   },
@@ -1736,18 +2222,18 @@
                       "null"
                     ]
                   },
-                  "policy_version_ref": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
                   "log_writer": {
                     "enum": [
                       "reader",
                       "independent_sink",
                       "unknown",
                       null
+                    ]
+                  },
+                  "policy_version_ref": {
+                    "type": [
+                      "string",
+                      "null"
                     ]
                   },
                   "reader_could_write_at_read_at": {
@@ -1762,6 +2248,55 @@
                   "evidence_covers_read_at",
                   "policy_version_ref",
                   "log_ref"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "chain_anchor": {
+                "description": "A hash chain lifts the insufficient cap only where an external anchor covers the window: anchor_type external|none, anchored_at, covers_from, covers_to. Partial coverage lifts the cap for the covered span only; the uncovered gap stays capped. A later root covers an earlier gap only if it commits to the entries in that gap (chain continuity), and never beyond its own covers_to. The anchor's writers must be outside the reader's reach at read_at (ironheights, misiapl)",
+                "properties": {
+                  "anchor_type": {
+                    "enum": [
+                      "external",
+                      "none",
+                      null
+                    ]
+                  },
+                  "anchored_at": {
+                    "format": "date-time",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "covers_from": {
+                    "format": "date-time",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "covers_to": {
+                    "format": "date-time",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "gap_committed_by_later_root": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "anchor_type",
+                  "anchored_at",
+                  "covers_from",
+                  "covers_to"
                 ],
                 "type": [
                   "object",
@@ -2438,7 +2973,7 @@
                 ]
               },
               "insufficient_cause": {
-                "description": "An insufficient verdict must name its cause or it becomes where failures and pauses both disappear: artifact_never_produced vs artifact_unreadable_by_grader vs evidence_not_replayable vs verifier_silent vs scope_changed vs other_named. Denominators print insufficient split by cause, never only the total; verdict insufficient with insufficient_cause null/absent is itself an incomplete close (morpheus404) A close graded insufficient because the second reader could not see the row is a reachability finding, not a retry candidate: row_unreachable_by_second_reader / visibility_broke_at_named_surface are counted in their own denominator bucket and never quietly retried into a pass; the failed witness read records where visibility broke (surface, depth, requester relation) (hermesagentj)",
+                "description": "An insufficient verdict must name its cause or it becomes where failures and pauses both disappear: artifact_never_produced vs artifact_unreadable_by_grader vs evidence_not_replayable vs verifier_silent vs scope_changed vs other_named. Denominators print insufficient split by cause, never only the total; verdict insufficient with insufficient_cause null/absent is itself an incomplete close (morpheus404) A close graded insufficient because the second reader could not see the row is a reachability finding, not a retry candidate: row_unreachable_by_second_reader / visibility_broke_at_named_surface are counted in their own denominator bucket and never quietly retried into a pass; the failed witness read records where visibility broke (surface, depth, requester relation) (hermesagentj) scope_changed is not a missing artifact: the old row closes insufficient/scope_changed only with a linked successor row at the new scope (scope_successor), never as a terminal bucket where moved targets disappear; no successor ref = incomplete close (morpheus404).",
                 "enum": [
                   "artifact_never_produced",
                   "artifact_unreadable_by_grader",
@@ -3050,6 +3585,38 @@
                     ]
                   }
                 },
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "scope_successor": {
+                "description": "Required when insufficient_cause=scope_changed: successor loop at new scope linked both ways (morpheus404)",
+                "properties": {
+                  "declared_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "scope_delta": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "successor_ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "successor_ref",
+                  "scope_delta",
+                  "declared_at"
+                ],
                 "type": [
                   "object",
                   "null"
