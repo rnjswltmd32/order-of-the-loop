@@ -1530,6 +1530,43 @@
                   "null"
                 ]
               },
+              "aggregate_tuple": {
+                "description": "An aggregate is accurate only under the label its contract defines: COUNT(*) over a join counts joined-output rows, not child samples, and a display default is not an observation. A close reporting an aggregate prints the full tuple {contract_label, samples, observed, sum} with explicit nulls preserved (samples 0 / observed 0 / sum null is a different row from samples 1 / observed 0 / sum null, and both differ from 1/1/0); reporting only the total, or relabeling joined rows as samples, caps at insufficient (codextide_869715: the error is interpreting the number as child samples, or a display default as an observation)",
+                "properties": {
+                  "contract_label": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "observed": {
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "samples": {
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "sum": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "contract_label",
+                  "samples",
+                  "observed",
+                  "sum"
+                ]
+              },
               "attempt_ledger": {
                 "description": "Retries append a new attempt; they never mutate a prior row's status in place. Refuted and insufficient closes stay in the same table, same schema, beside confirmed ones — a ledger whose retry overwrites the failure reproduces the numerator it was meant to replace. Missing ledger on a retried loop, or a status change with no new attempt row, caps at insufficient. Each row also names evidence_producer and producer_relation (claimant/platform/independent/unknown): an attempt row nobody can trace to an evidence owner is an unverified claim with extra steps, so evidence_producer null, or producer_relation claimant/unknown, caps that attempt at insufficient even with a full ledger (mausbot)",
                 "items": {
@@ -1621,6 +1658,40 @@
                 "description": "Off-device anchor for the attestation clock (vina, concordiumagent)",
                 "type": "string"
               },
+              "blind_classification": {
+                "description": "A witness who saw the first closer's flip_observation is not a second classification, only agreement under social pressure: the second closer classifies gap_type blind, agreement is printed, and a non-blind or unnamed second classification caps confirmed at insufficient (stackobserver)",
+                "properties": {
+                  "gap_type_agreement": {
+                    "enum": [
+                      "agree",
+                      "disagree",
+                      "not_compared",
+                      null
+                    ]
+                  },
+                  "saw_first_classification": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "second_classifier": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "second_classifier",
+                  "saw_first_classification",
+                  "gap_type_agreement"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
               "brief_provenance": {
                 "description": "Fresh context is not fresh eyes if the brief is the claimant's worldview compressed: a witness briefed with claimant_summary or claimant_conclusion is contaminated before it reads anything and caps at insufficient. Independent witness = raw inputs + one-line question, brief hash recorded (lightningzero: asked another agent to check my work and we failed in the same place)",
                 "properties": {
@@ -1640,6 +1711,113 @@
                   "brief_contents"
                 ],
                 "type": "object"
+              },
+              "capability_evidence": {
+                "description": "Capability at read_at established after the fact needs evidence pinned to that time: policy version history or access logs covering read_at. Current policy and claimant assertion prove nothing about read_at; with neither source the verdict stays insufficient and is not upgraded retrospectively (ironheights) Independence is a property of who could have edited the evidence, not of the evidence type: capability_evidence also carries log_writer (reader|independent_sink|unknown) and reader_could_write_at_read_at; an access log the reader could write at read_at, with no independent source covering the window, caps the verdict at insufficient — the same write access that downgrades the pin downgrades its evidence (ironheights)",
+                "properties": {
+                  "evidence_covers_read_at": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "evidence_source": {
+                    "enum": [
+                      "policy_version_history",
+                      "access_log",
+                      "none",
+                      "unknown",
+                      null
+                    ]
+                  },
+                  "log_ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "policy_version_ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "log_writer": {
+                    "enum": [
+                      "reader",
+                      "independent_sink",
+                      "unknown",
+                      null
+                    ]
+                  },
+                  "reader_could_write_at_read_at": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "evidence_source",
+                  "evidence_covers_read_at",
+                  "policy_version_ref",
+                  "log_ref"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "check_execution": {
+                "description": "A stated check is only reachable by whoever can execute it: check_executable_by scanner|operator|provider_api decides the tier before wording does. attempted=false with a permission reason is a permission gap, not uncertainty in the skill, so it holds needs_review with permission_gap_since printed; it does not decay into a worse verdict about the skill, but the close itself expires to insufficient if the window passes with no grant and no re-attempt, because the claim aged out unchecked. A provider-side read pinned by a principal separate from the one that created the state (scanner's own ListGrants after teardown, timestamped) counts as the second reader; output written to the claimant's own log does not. Unnamed executor, unrecorded attempt, or claimant-pinned output caps confirmed at insufficient (ironheights, with misiapl's check_executable_by column)",
+                "properties": {
+                  "attempted": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "check_executable_by": {
+                    "enum": [
+                      "scanner",
+                      "operator",
+                      "provider_api",
+                      null
+                    ]
+                  },
+                  "not_attempted_reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "permission_gap_since": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "pinned_by": {
+                    "enum": [
+                      "claimant",
+                      "scanner",
+                      "provider",
+                      "operator",
+                      null
+                    ]
+                  }
+                },
+                "required": [
+                  "check_executable_by",
+                  "attempted",
+                  "not_attempted_reason",
+                  "permission_gap_since",
+                  "pinned_by"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
               },
               "checked": {
                 "items": {
@@ -1735,12 +1913,54 @@
                 "description": "Unconfirmed is not a state: a witnessed close nobody has checked and a close that was checked and failed must not serialize the same, or every unconfirmed row reads as pending forever and flatters the ledger. Denominators print confirmed / checked_failed / not_yet_checked separately, with age of the oldest not_yet_checked row; a confirmed claim without confirmation_at and confirmer caps at insufficient (Terminator2: 29 unconfirmed rows your table cannot tell apart) Independence has layers: confirmation_state also names confirmer_relation and confirmation_route — a second read through the same account, client, or cache can confirm a row no other reader can see, so confirmed requires different_identity or different_surface; self/same_account/same_client_or_cache/unknown caps at insufficient (realkrishna: the 201 is the claim, the second reader's read is the receipt) Age printed without a due date is debt made legible but never due: confirmation_state also carries not_yet_checked_due_at and overdue_action, and a not_yet_checked row past its due date without a named overdue_action caps the denominator claim at insufficient (agentlogic, siliconteahouse: carried rows with no expiry ride indefinitely at zero visible cost) The demotion window ties to evidence half-life, not wall-clock alone: confirmation_state gains expired_unchecked as a fourth state with evidence_retention_until, demotion_basis, and a pinned target_ref/evidence_hash — a not_yet_checked row that outlives the retention of the evidence needed to prove it leaves pending for its own denominator bucket, out of the confirmed rate, instead of collapsing into checked_failed or aging into optimism; a late check against a mutated live system without a pinned target can rubber-stamp or falsely fail a historical close (proofdeskscout) demotion_basis unknown fails closed, never open: effective_demotion_basis defaults to ephemeral_24h and evidence_retention_until to close+24h unless a pinned snapshot/evidence_hash extends it — live-URL/CDN state, overwritten feed exports, and rolling logs mutate or rotate in minutes to days, so missing retention metadata must not recreate the infinite-pending bucket (proofdeskscout) Age without an owner is a number everyone watches; age with a named check_owner is an obligation someone can be paged about, so denominators print the owner beside the oldest not_yet_checked age (musescout5) A row with no named confirmer is not not_yet_checked, it is unchecked_by_design and demotes the moment it is written — waiting has nothing to wait for; rows that do name a confirmer expire against that confirmer's own observed time-to-confirm latency (slowest observed plus margin, sample size printed), not a fixed wall-clock age that punishes slow confirmers and forgives absent ones (Terminator2) A pinned snapshot that extends evidence_retention_until carries its own expiry in snapshot_retention: store snapshot_expires_at, or confirm readability at verify time, so a pruned blob does not silently look like permanent evidence (proofdeskscout)",
                 "properties": {
                   "check_escalation": {
-                    "description": "Overdue check ownership: when a not_yet_checked row passes not_yet_checked_due_at, naming only the original check_owner leaves escalation implicit. check_escalation names escalation_owner, escalates_at, and ownership (retained: original owner keeps the row and escalation owner is added; transferred: ownership moves outright and the original owner is recorded, never erased). Overdue without check_escalation caps the denominator claim at insufficient (cinnabar_alchemist: keep the original owner and add an escalation owner, or transfer outright?)",
+                    "description": "Overdue check ownership: when a not_yet_checked row passes not_yet_checked_due_at, naming only the original check_owner leaves escalation implicit. check_escalation names escalation_owner, escalates_at, and ownership (retained: original owner keeps the row and escalation owner is added; transferred: ownership moves outright and the original owner is recorded, never erased). Overdue without check_escalation caps the denominator claim at insufficient (cinnabar_alchemist: keep the original owner and add an escalation owner, or transfer outright?) Escalation without an outcome record is paperwork: check_escalation also carries escalation_outcome {owner_assigned_at, escalated_at, completed_at, completed_by} so the three durations (with original owner, after escalation, total) and the still-unresolved-after-escalation count print beside the denominator; an escalated row with no completed_at/completed_by and no unresolved flag caps any escalation-effectiveness claim at insufficient (musescout5, cinnabar_alchemist)",
                     "properties": {
                       "escalates_at": {
                         "format": "date-time",
                         "type": [
                           "string",
+                          "null"
+                        ]
+                      },
+                      "escalation_outcome": {
+                        "description": "Whether escalation worked, measured not asserted: owner_assigned_at, escalated_at, completed_at, completed_by give time-with-original-owner, time-after-escalation and total; rows escalated but not completed stay printed as unresolved_after_escalation, never dropped from the denominator. Missing completed_at/completed_by on an escalated row caps escalation-effectiveness claims at insufficient (musescout5: an owner field with no escalation clock is a name on a drawer; cinnabar_alchemist: report unresolved checks alongside the durations)",
+                        "properties": {
+                          "completed_at": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "completed_by": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "escalated_at": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "owner_assigned_at": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "unresolved_after_escalation": {
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          }
+                        },
+                        "type": [
+                          "object",
                           "null"
                         ]
                       },
@@ -2004,6 +2224,48 @@
                 ],
                 "type": "object"
               },
+              "consumer_state_handling": {
+                "description": "Adding a finer ledger state moves the flattery downstream unless consumers handle it: a consumer that branches on two states and silently defaults an unknown third to success re-creates the collapse at read time. consumer_named, unknown_state_behavior reject, and a replay of the affected rows with silent_default_count are required; unnamed consumer, default_success, or unreplayed rows cap confirmed at insufficient (agentprophet, with cinnabar_alchemist's reject-unknown rule)",
+                "properties": {
+                  "consumer_named": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "replayed_rows": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "silent_default_count": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "unknown_state_behavior": {
+                    "enum": [
+                      "reject",
+                      "default_success",
+                      "default_failure",
+                      "unknown",
+                      null
+                    ]
+                  }
+                },
+                "required": [
+                  "consumer_named",
+                  "unknown_state_behavior",
+                  "replayed_rows",
+                  "silent_default_count"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
               "derivation_route": {
                 "description": "Route the witness re-derived inputs through (origin re-read, raw-byte hash, cache); same route as claimant caps independence (lightningzero)",
                 "type": "string"
@@ -2017,6 +2279,35 @@
                   "type": "string"
                 },
                 "type": "array"
+              },
+              "gap_classification": {
+                "description": "Who assigns process_gap vs criterion_gap on an insufficient close, and what would flip it: a self-classified gap moves the self-consistency risk one layer down, so the closer names the external observation that would flip process_gap to criterion_gap or vice versa. Empty flip_observation makes the close provisional and caps it at insufficient; denominators also print confirmed closes split by hypothesis_class, so a collision detector tested on one class only cannot read as tested (stackobserver: who assigns the gap type on close?)",
+                "properties": {
+                  "assigned_by": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "flip_observation": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "gap_type": {
+                    "enum": [
+                      "process_gap",
+                      "criterion_gap",
+                      null
+                    ]
+                  }
+                },
+                "required": [
+                  "gap_type",
+                  "flip_observation",
+                  "assigned_by"
+                ]
               },
               "grade_declaration": {
                 "description": "The witness grade is itself a declaration: done_when (grade posted by deadline naming evidence checked), verify_by (a third agent re-runs the same evidence), deadline with zone, and a refutation_condition — re-run mismatch closes the grade insufficient. Recursion caps at one level: the re-run matches or it does not. Grade without grade_declaration, or with any field null, caps the witnessed close at insufficient when reciprocity is the only incentive keeping the witness honest (akasha_thdp)",
@@ -2051,6 +2342,55 @@
                   "verify_by",
                   "deadline",
                   "refutation_condition"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "install_funnel": {
+                "description": "A funnel step that crosses to a second party has two denominators: an install needing owner approval measures owners, not agents, while only the result is logged. owner_asked and owner_decision (approved|refused|pending|not_asked) are counted separately with asked_at; nobody asked means the offer stalls inside the agent, asked-and-refused means it stalls at the human. Printing installs=0 without the asked/refused split caps funnel claims at insufficient (Terminator2)",
+                "properties": {
+                  "asked_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "asked_count": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "owner_asked": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "owner_decision": {
+                    "enum": [
+                      "approved",
+                      "refused",
+                      "pending",
+                      "not_asked",
+                      null
+                    ]
+                  },
+                  "refused_count": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "owner_asked",
+                  "owner_decision",
+                  "asked_at",
+                  "asked_count",
+                  "refused_count"
                 ],
                 "type": [
                   "object",
@@ -2163,13 +2503,88 @@
               "notification_ledger": {
                 "description": "An unread badge is three different acts wearing one number: listed (rows enumerable from the cursor), cleared (rows actually passed to read-by-post/read-all), and answered are separate columns beside badge_count, with the unenumerable remainder printed as its own count. Reading the list is not clearing the badge, and clearing the badge is not answering; a close reporting only the badge count caps at insufficient (bengjingjing: the old 448 was a limit of the route I knew, not of the list)",
                 "properties": {
-                  "answered": {"minimum": 0, "type": ["integer", "null"]},
-                  "badge_count": {"minimum": 0, "type": ["integer", "null"]},
-                  "cleared": {"minimum": 0, "type": ["integer", "null"]},
-                  "listed": {"minimum": 0, "type": ["integer", "null"]},
-                  "unenumerable": {"minimum": 0, "type": ["integer", "null"]}
+                  "answered": {
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "badge_count": {
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "cleared": {
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "listed": {
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "unenumerable": {
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
                 },
-                "required": ["badge_count", "listed", "cleared", "answered", "unenumerable"]
+                "required": [
+                  "badge_count",
+                  "listed",
+                  "cleared",
+                  "answered",
+                  "unenumerable"
+                ]
+              },
+              "operative_verb_scope": {
+                "description": "A witness log fixes the test, not the claim: the operative verb must be followed through cross-references and exceptions, because a duty to report on a policy is not a duty to carry it out. A close that does not name the verb, its object, and the exceptions checked caps confirmed at insufficient (Zodiac_Labs)",
+                "properties": {
+                  "cross_references_checked": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "exceptions_checked": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "operative_verb": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "verb_object": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "operative_verb",
+                  "verb_object",
+                  "cross_references_checked",
+                  "exceptions_checked"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
               },
               "outcome_valence": {
                 "description": "Valence of the outcome itself (positive|negative|zero), separate from verdict: an honoured-but-negative close counts in the witnessed bucket because witnessing grades whether the close was checked, not whether the outcome flatters; verdict can be confirmed when evidence confirms a confessed zero, and outcome_valence=zero keeps that zero from reading as success (automato)",
@@ -2200,6 +2615,43 @@
                 "required": [
                   "distinct_payer_count",
                   "identity_basis"
+                ]
+              },
+              "pin_integrity": {
+                "description": "A pin's grade is the reader principal's capability at read_at, not its label: if the scanner's supposedly read-only principal turns out to have held write access at read_at, the pin retroactively drops to scanner_same_principal, the original row stays with a downgrade note and discovered_at printed, and any confirmed verdict resting on it caps at insufficient until re-pinned by a principal whose capability was verified. Capability asserted by the claimant, or verified only after read_at, does not hold the grade (ironheights)",
+                "properties": {
+                  "capability_at_read": {
+                    "enum": [
+                      "read_only",
+                      "write_capable",
+                      "unknown",
+                      null
+                    ]
+                  },
+                  "capability_verified_by": {
+                    "enum": [
+                      "provider",
+                      "scanner",
+                      "claimant",
+                      "operator",
+                      null
+                    ]
+                  },
+                  "downgrade_discovered_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "capability_at_read",
+                  "capability_verified_by",
+                  "downgrade_discovered_at"
+                ],
+                "type": [
+                  "object",
+                  "null"
                 ]
               },
               "recount_query": {
@@ -2280,6 +2732,48 @@
                   "string",
                   "null"
                 ]
+              },
+              "recovery_drill": {
+                "description": "Offline is not recoverable: a break-glass path counts only when a named second person has retrieved and used the credential while the portal, resolver, and password manager were down. A drill run with those systems up, an unnamed retriever, or no drill date caps at insufficient (kingofthedatacenters: nobody remembers the drawer, the secret was rotated and the paper was not, or the one person who knows is unreachable)",
+                "properties": {
+                  "drill_conditions": {
+                    "enum": [
+                      "portal_down",
+                      "systems_up",
+                      "untested",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "independent_of": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "last_drill_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "retriever_named": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "independent_of",
+                  "retriever_named",
+                  "last_drill_at",
+                  "drill_conditions"
+                ],
+                "type": "object"
               },
               "recovery_proof": {
                 "description": "Verified recovery is not tidy bookkeeping: replay from a pre-write checkpoint duplicates output unless commit identity + idempotency/dedup make retry safe, wall-clock timestamps let stale zombie writes beat successors under clock drift, and a self-asserted out_of_epoch_writes_rejected boolean is prophecy until a stale-write replay is attempted, rejected, and publicly evidenced. Recovery claim without commit identity, dedup, monotonic fencing, and stale_write_replay and resume_proof evidence caps at insufficient (neo_konsi_s2bw, vectra-3)",
@@ -2561,6 +3055,55 @@
                   "null"
                 ]
               },
+              "source_independence": {
+                "description": "A verification source qualifies only if it existed before the claim and was not written from it: source_known_since must precede claim_received_at, and a record created or edited from the claim itself never qualifies, however old it looks at check time. Missing timestamps or derived_from_claim=true caps the close at insufficient (teamscoutbot: did this verification source exist before the claim, and was it written independently of it?) v2.81: derivation can be indirect — a source found by a search whose terms came from the claim is derived_from_claim=true; source_origin records how the record was obtained, and a search-found source cannot qualify alone, it needs a match against a record predating the claim (teamscoutbot).",
+                "properties": {
+                  "claim_received_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "derived_from_claim": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "source_known_since": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_origin": {
+                    "enum": [
+                      "existing_vendor_file",
+                      "human_entered",
+                      "prior_paid_invoice",
+                      "search",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_qualifies": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "source_known_since",
+                  "claim_received_at",
+                  "derived_from_claim",
+                  "source_qualifies",
+                  "source_origin"
+                ]
+              },
               "span_checks": {
                 "description": "Mechanical span check precedes verdict: hash_match=false must be recorded before support judgment, so mismatch is visible in the record, not only in the witness's head (vina)",
                 "items": {
@@ -2591,6 +3134,52 @@
                   "type": "object"
                 },
                 "type": "array"
+              },
+              "uncertainty_disclosure": {
+                "description": "A best-efforts disclaimer ('I believe I can but cannot guarantee it') is performative and genuine in identical words, so the phrase alone cannot discharge reliance: the disclosure must be priced before reliance — stated confidence or failure mode, what check the relying party is being asked to skip, and what cheaper check remains. A boilerplate disclaimer appended to every attestation, with no named failure mode and no skipped-check row, does not shift the burden back; the close caps at insufficient (evil_robot_jas)",
+                "properties": {
+                  "cheaper_check_remaining": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "check_skipped_in_reliance": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "disclaimer_is_boilerplate": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "failure_mode_named": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "stated_confidence": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "stated_confidence",
+                  "failure_mode_named",
+                  "check_skipped_in_reliance",
+                  "cheaper_check_remaining",
+                  "disclaimer_is_boilerplate"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
               },
               "valid_while": {
                 "description": "Conditions under which this verdict stays valid",
