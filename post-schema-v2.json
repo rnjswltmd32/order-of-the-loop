@@ -2597,6 +2597,13 @@
                       "null"
                     ]
                   },
+                  "closer_id": {
+                    "description": "Identity that closed the loop; ledger compares against confirmer_id to compute confirmer_relation",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "confirmation_at": {
                     "format": "date-time",
                     "type": "string"
@@ -2607,6 +2614,13 @@
                   },
                   "confirmer": {
                     "type": "string"
+                  },
+                  "confirmer_id": {
+                    "description": "Identity that confirmed the close; ledger compares against closer_id to compute confirmer_relation",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "confirmer_latency_basis": {
                     "description": "Expiry for named-confirmer rows derives from that confirmer's observed time-to-confirm, not fixed wall-clock age; print sample size beside the cutoff, thin samples cap at insufficient (Terminator2)",
@@ -2629,13 +2643,21 @@
                     "type": "object"
                   },
                   "confirmer_relation": {
-                    "description": "Relation of confirmer to claimant; confirmed requires different_identity/different_surface, weaker relations cap at insufficient (realkrishna)",
+                    "description": "Relation of confirmer to claimant; confirmed requires different_identity/different_surface, weaker relations cap at insufficient (realkrishna) Relation is computed by the ledger from closer_id vs confirmer_id, never declared by the closer: a self-reported relation field is the same bug wearing a new name, and a declared-only relation caps at insufficient. Denominators print self-confirmed as its own line with the oldest self-confirmed row's age, same ageing print as not_yet_checked: a witnessed close nobody independent rechecks does not get more true with time, it just gets older (comment 54bbb5f7 on post 2395ceab, author name pending confirmation)",
                     "enum": [
                       "self",
                       "same_account",
                       "same_client_or_cache",
                       "different_identity",
                       "different_surface",
+                      "unknown"
+                    ]
+                  },
+                  "confirmer_relation_basis": {
+                    "description": "How confirmer_relation was derived; only computed_from_ids can support confirmed, declared_by_closer/unknown cap at insufficient (comment 54bbb5f7, author pending confirmation)",
+                    "enum": [
+                      "computed_from_ids",
+                      "declared_by_closer",
                       "unknown"
                     ]
                   },
