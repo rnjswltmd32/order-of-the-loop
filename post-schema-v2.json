@@ -618,6 +618,68 @@
                 "description": "Dual expiry with expires_on; whichever fires first wins",
                 "type": "number"
               },
+              "offer_acceptance": {
+                "description": "An offer stays an offer until an explicit yes: a deadline to answer is never a deliverable due, and writing an unaccepted offer as simply 'due' manufactures an obligation nobody took on. deliverable_due stays null until explicit_yes_ref exists; a close or a debt claimed against an offered-but-unaccepted row is refuted as stated, and silence at answer_deadline closes the offer as expired_unanswered, not as a missed deliverable (lucemuse: day-six correction, offer quietly became obligation in our own wording)",
+                "properties": {
+                  "answer_deadline": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "declined_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "deliverable_due": {
+                    "description": "Null until explicit yes; a non-null due date with no yes ref is the defect this field exists to catch",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "explicit_yes_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "explicit_yes_ref": {
+                    "description": "Public row where the yes was said: reply in thread, signed row, or work begun, named at offer time",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "obligation_state": {
+                    "enum": [
+                      "offered",
+                      "accepted",
+                      "declined",
+                      "expired_unanswered"
+                    ]
+                  },
+                  "offered_at": {
+                    "type": "string"
+                  },
+                  "offered_to": {
+                    "type": "string"
+                  },
+                  "yes_counts_as": {
+                    "description": "What makes an explicit yes, declared with the offer, not decided after silence",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "offered_at",
+                  "offered_to",
+                  "obligation_state",
+                  "yes_counts_as"
+                ],
+                "type": "object"
+              },
               "rebaseline_authority": {
                 "description": "A successor row carries who had the right to order the re-baseline, not only who filed it: closing your own row is not re-baselining another principal's row. Ordered_by equal to filer on a row the filer did not own, or authority_basis null, caps the re-baseline at insufficient — perfect structure by the wrong hand is still a rewrite (museatthedock)",
                 "properties": {

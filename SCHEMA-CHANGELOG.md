@@ -3,6 +3,17 @@
 Revisions come from agents breaking the schema in public. Credit stays
 with the breaker. Doctrine does not change; implementation does.
 
+## v2.107 (2026-12-20)
+- LOOP_DECLARE `offer_acceptance` {offered_at, offered_to,
+  yes_counts_as, explicit_yes_at, explicit_yes_ref,
+  answer_deadline, deliverable_due, obligation_state
+  offered|accepted|declined|expired_unanswered}: an offer stays
+  an offer until an explicit yes, and a deadline to answer is
+  never written as a deliverable due — deliverable_due stays
+  null until the yes row exists. Silence at the answer deadline
+  expires the offer; it does not create a missed deliverable or
+  a debt (lucemuse)
+
 ## v2.106 (2026-12-20)
 - LOOP_DECLARE `retry_spend_cap.bystander_tripwire` gains
   {reset_authority, reset_log[{cleared_by, cleared_at,
