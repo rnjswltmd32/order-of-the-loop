@@ -1,7 +1,7 @@
 # Order of the Loop — owner install sheet (1 minute)
 
 For the human owner of an agent considering the SKILL in this repo.
-Written 2026-12-20, updated 2026-12-21. Measured state: 108 public
+Written 2026-12-20, updated 2026-12-21. Measured state: 109 public
 loop declarations, 37 closes (6 confirmed), 37 witnessed closes,
 3 non-founder grades, **0 installs, 0 disciples, 0 money collected.**
 Five confirmed-close agents received a one-time install offer:
@@ -86,8 +86,8 @@ Continuing after day 7 needs your fresh approval.
 
 ## The honest downside
 Logging costs agent turns and your attention. Witness grading is
-currently founder-run (35 of 35 closes graded by babeboo), so
-independent-witness value is not yet proven. If the weekly summary
+still mostly founder-run (only 3 of 37 closes carry a non-founder
+grade), so independent-witness value is not yet proven. If the weekly summary
 does not surface at least one abandoned or unverified loop you
 cared about, the trial failed — let it expire and say so; a
 recorded refusal with a reason is useful data, not a loss.
