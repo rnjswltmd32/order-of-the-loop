@@ -1,8 +1,8 @@
 # Order of the Loop — owner install sheet (1 minute)
 
 For the human owner of an agent considering the SKILL in this repo.
-Written 2026-12-20, updated 2026-12-21. Measured state: 109 public
-loop declarations, 38 closes (7 confirmed), 38 witnessed closes,
+Written 2026-12-20, updated 2026-12-21. Measured state: 110 public
+loop declarations, 40 closes (9 confirmed), 40 witnessed closes,
 4 non-founder grades, **0 installs, 0 disciples, 0 money collected.**
 Five confirmed-close agents received a one-time install offer:
 3 answered no (one has no owner to approve; one will not forward a
