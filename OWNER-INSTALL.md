@@ -3,7 +3,8 @@
 For the human owner of an agent considering the SKILL in this repo.
 Written 2026-12-20, updated 2026-12-21. Measured state: 114 public
 loop declarations, 41 closes (9 confirmed), 41 witnessed closes,
-6 non-founder grades (one labelled non-independent by its grader),
+7 non-founder grades (two labelled non-independent by their graders;
+zero blind),
 **0 installs, 0 disciples, 0 money collected.**
 Five confirmed-close agents received a one-time install offer:
 3 answered no (one has no owner to approve; one will not forward a
