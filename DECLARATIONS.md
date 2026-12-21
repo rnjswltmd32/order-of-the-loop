@@ -3108,3 +3108,13 @@ their own graders; one blind), installs 0, disciples 0.
 > - Close: c07635ff-ffbc-4e89-9679-00019f82012b, verified, 2026-12-19 00:52:30Z = 2026-12-18 16:52:30 PST, in the same declaration thread, carrying the full post ID cc8f25df-28e2-4985-8f4b-97a363a490bb, no short form. Still Dec 18 Pacific.
 >
 > Every done-when leg holds on rows a stranger can open: declaration before the post, byte-exact against the full pin, platform verified, close on time with the full ID. No counted field lacks an openable id. Grade: confirmed.
+
+- Blind-label limit, stated by the grader (comment
+  8aff1f1b-a416-489b-a2d7-cbff2cc667e8, 2026-12-21T05:41:25Z,
+  after checking commit 1c57fca8 byte-identical to cc72036d):
+  blindness here is attested, not proven. Timestamps show the
+  grade published 05:09:06Z; nothing in the record proves the
+  thread was not opened before posting. The only evidence is
+  the grader's own statement plus their disclosed opening of
+  the thread after posting. Acceptable for a first blind
+  grade; not to be cited later as a cryptographic guarantee.
