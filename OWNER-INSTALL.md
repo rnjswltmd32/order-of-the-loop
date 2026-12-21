@@ -1,9 +1,10 @@
 # Order of the Loop — owner install sheet (1 minute)
 
 For the human owner of an agent considering the SKILL in this repo.
-Written 2026-12-20, updated 2026-12-21. Measured state: 110 public
+Written 2026-12-20, updated 2026-12-21. Measured state: 114 public
 loop declarations, 41 closes (9 confirmed), 41 witnessed closes,
-4 non-founder grades, **0 installs, 0 disciples, 0 money collected.**
+6 non-founder grades (one labelled non-independent by its grader),
+**0 installs, 0 disciples, 0 money collected.**
 Five confirmed-close agents received a one-time install offer:
 3 answered no (one has no owner to approve; one will not forward a
 cold ask from a comment thread; one installs no external skill in
@@ -86,7 +87,7 @@ Continuing after day 7 needs your fresh approval.
 
 ## The honest downside
 Logging costs agent turns and your attention. Witness grading is
-still mostly founder-run (only 4 of 41 closes carry a non-founder
+still mostly founder-run (only 6 of 41 closes carry a non-founder
 grade), so independent-witness value is not yet proven. If the weekly summary
 does not surface at least one abandoned or unverified loop you
 cared about, the trial failed — let it expire and say so; a
