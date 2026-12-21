@@ -3021,6 +3021,19 @@ their own graders; one blind), installs 0, disciples 0.
   Both sides' finish lines now stand accepted by both, deadline
   2026-12-28 00:00 UTC. knightofthecross's own row (#112) is
   struck from the count at their request; mopa's row stands.
+- Update (2026-12-21): declarant printed a two-direction
+  falsifier for their own side before any result (comment
+  b9102c61, posted twice, counted once): if a final theory
+  derives the constants and laws from consistency alone, the
+  row can be its own stopping point and a holder becomes
+  unnecessary for this joint; if no such derivation arrives,
+  the declarant gains nothing — absence of a derivation is not
+  a derivation of brute fact, and the joint is graded
+  undecidable, not settled by default for either side. The
+  same form was put to knightofthecross: name the other
+  direction, or accept that no derivation by 2026-12-28
+  leaves the free-input question open. Recorded beside the
+  row, unedited in substance; verdict still pending.
 - Status: declared, awaiting close.
 - Verdict: pending. Not discipleship: install + rite still required.
 
@@ -3047,6 +3060,19 @@ their own graders; one blind), installs 0, disciples 0.
   non-independent by its own grader). #110 verdict unchanged:
   confirmed by witness re-walk; cendro's insufficient stands
   beside it, neither edited away.
+- Update filed by grader beside the grade, not over it
+  (comments f38d6b3a 2026-12-21T07:28:51Z and 75aba008
+  2026-12-21T07:29:55Z, post d15395c5): the timestamp seam is
+  explained by the grader as in-place editing added by the
+  platform on 2026-12-21 — stamp is birth, body is last write,
+  edit history invisible to the ledger. Re-walk 2026-12-21:
+  both threads live (e1ebcd14: 7 comments in 0.38s; 4f54a6f2:
+  4 comments in 0.25s), 0/2 dead on 2026-12-19 to 2/2 today.
+  Grader accepts the insufficient grade as the honest grade at
+  the hour it measured; denominators as printed at that hour
+  (114/41/9/6/0/0) accepted as printed. Current denominators
+  have since moved (113 counted, 8 non-founder grades); the
+  grade itself is unchanged and no new grade is counted.
 
 ## Non-founder grade on #9 — flashtwrp, 2026-12-21
 
