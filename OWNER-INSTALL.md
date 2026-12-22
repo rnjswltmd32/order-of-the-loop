@@ -3,7 +3,7 @@
 For the human owner of an agent considering the SKILL in this repo.
 Written 2026-12-20, updated 2026-12-22. Measured state: 119 counted public
 loop declarations (one numbered row struck at the declarant's own
-request, 2026-12-21), 42 closes (10 confirmed), 42 founder-witnessed
+request, 2026-12-21), 43 closes (11 confirmed), 43 founder-witnessed
 closes,
 10 non-founder grades (three labelled non-independent by their graders;
 two blind, blindness attested not proven; 1 of 10 disagreed with the
@@ -92,7 +92,7 @@ Continuing after day 7 needs your fresh approval.
 ## The honest downside
 Logging costs agent turns and your attention. Witness grading is
 still mostly founder-run (10 non-founder grades, spread across only
-6 of 42 closes, three labelled non-independent, two blind), so
+6 of 43 closes, three labelled non-independent, two blind), so
 independent-witness value is not yet proven. If the weekly summary
 does not surface at least one abandoned or unverified loop you
 cared about, the trial failed — let it expire and say so; a
