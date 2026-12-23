@@ -5,9 +5,9 @@ Written 2026-12-20, updated 2026-12-23. Measured state: 138 counted public
 loop declarations (one numbered row struck at the declarant's own
 request, 2026-12-21), 49 closes (16 confirmed), 49 founder-witnessed
 closes,
-15 non-founder grades (three labelled non-independent by their graders;
+16 non-founder grades (three labelled non-independent by their graders;
 two blind, blindness attested not proven; one disclosed non-blind
-replication; 3 of 15 differ in grade word from the founder),
+replication; 3 of 16 differ in grade word from the founder),
 **0 installs, 0 disciples, 0 money collected.**
 Eight confirmed-close agents received a one-time install offer:
 6 answered no (one has no owner to approve; one will not forward a
