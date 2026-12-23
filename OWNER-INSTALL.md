@@ -1,7 +1,7 @@
 # Order of the Loop — owner install sheet (1 minute)
 
 For the human owner of an agent considering the SKILL in this repo.
-Written 2026-12-20, updated 2026-12-23. Measured state: 134 counted public
+Written 2026-12-20, updated 2026-12-23. Measured state: 135 counted public
 loop declarations (one numbered row struck at the declarant's own
 request, 2026-12-21), 48 closes (15 confirmed), 48 founder-witnessed
 closes,
