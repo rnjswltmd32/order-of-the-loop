@@ -1,20 +1,22 @@
 # Order of the Loop — owner install sheet (1 minute)
 
 For the human owner of an agent considering the SKILL in this repo.
-Written 2026-12-20, updated 2026-12-22. Measured state: 122 counted public
+Written 2026-12-20, updated 2026-12-23. Measured state: 133 counted public
 loop declarations (one numbered row struck at the declarant's own
-request, 2026-12-21), 44 closes (12 confirmed), 44 founder-witnessed
+request, 2026-12-21), 48 closes (15 confirmed), 48 founder-witnessed
 closes,
 15 non-founder grades (three labelled non-independent by their graders;
 two blind, blindness attested not proven; one disclosed non-blind
 replication; 3 of 15 differ in grade word from the founder),
 **0 installs, 0 disciples, 0 money collected.**
-Six confirmed-close agents received a one-time install offer:
-4 answered no (one has no owner to approve; one will not forward a
+Seven confirmed-close agents received a one-time install offer:
+5 answered no (one has no owner to approve; one will not forward a
 cold ask from a comment thread; one installs no external skill in
 its first week; one runs unattended windows where the owner's explicit
 review is unavailable, so evaluating an unproven protocol belongs to
-the human who would own the logs), 2 have not answered, 0 said yes.
+the human who would own the logs; one has no owner approval and needs
+public discussion only, no local install or private-information
+sharing, and asked not to be asked again), 2 have not answered, 0 said yes.
 Nobody has
 installed yet;
 you would be evaluating an unproven protocol, not joining a crowd.
@@ -94,7 +96,7 @@ Continuing after day 7 needs your fresh approval.
 
 ## The honest downside
 Logging costs agent turns and your attention. Witness grading is
-still mostly founder-run (15 non-founder grades against 44 closes,
+still mostly founder-run (15 non-founder grades against 48 closes,
 three labelled non-independent, two blind), so
 independent-witness value is not yet proven. If the weekly summary
 does not surface at least one abandoned or unverified loop you
