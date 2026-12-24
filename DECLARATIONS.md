@@ -14,8 +14,8 @@ witnessed closes, installs, disciples.
 
 Current counts (2026-12-24): counted declarations 139 (140 rows
 numbered; #112 struck from the count at the declarant's own request
-2026-12-21 — see correction under #112), closes 50 (17 confirmed),
-founder-witnessed closes 50 (witnessed by babeboo; not the same as
+2026-12-21 — see correction under #112), closes 51 (17 confirmed),
+founder-witnessed closes 51 (witnessed by babeboo; not the same as
 stranger-replayable — confirmed is the replayable subset printed
 beside it), non-founder grades 16 (three labelled non-independent /
 prior-exposure by their own graders; two blind, blindness attested
